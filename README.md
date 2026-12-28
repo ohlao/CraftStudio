@@ -1,10 +1,10 @@
-# Image Agent Studio
+# CraftStudio (formerly Image Agent Studio)
 
-[![CI](https://github.com/margetrp-hub/image-agent-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/margetrp-hub/image-agent-studio/actions/workflows/ci.yml)
+[![CI](https://github.com/margetrp-hub/CraftStudio/actions/workflows/ci.yml/badge.svg)](https://github.com/margetrp-hub/CraftStudio/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Go 1.26](https://img.shields.io/badge/Go-1.26-00ADD8.svg)](./apps/server-go/go.mod)
 [![Node 22+](https://img.shields.io/badge/Node-22%2B-339933.svg)](./package.json)
-[![Release](https://img.shields.io/github/v/release/margetrp-hub/image-agent-studio)](https://github.com/margetrp-hub/image-agent-studio/releases)
+[![Release](https://img.shields.io/github/v/release/margetrp-hub/CraftStudio)](https://github.com/margetrp-hub/CraftStudio/releases)
 
 **[English](./README.md)** · **[简体中文](./README.zh-CN.md)** · **[Live Demo](https://studio.yhoo.lol)** · **[Quick Start](./docs/QUICKSTART.md)** · **[Documentation Index](./docs/README.md)**
 
@@ -49,8 +49,8 @@ Self-hosted AI image & video creation workstation — unifying prompt writing, r
 
 | Option | Best For | Command / Download | Guide |
 | :--- | :--- | :--- | :--- |
-| **1. Windows Pure-Go Desktop** | Creators & personal local use (zero Docker/Node setup) | Download `image-agent-studio-desktop-go-v*-windows-amd64.zip` from [Releases](https://github.com/margetrp-hub/image-agent-studio/releases) and launch the `.exe` | [Windows Desktop](./docs/WINDOWS-DESKTOP.md) |
-| **2. Single-Container Go Docker** | Instant self-hosting (UI + Go server + SQLite WAL) | `docker run -d --name image-agent-studio --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --cap-drop ALL --security-opt no-new-privileges:true -p 127.0.0.1:8080:8080 -v studio-go-data:/data ghcr.io/margetrp-hub/image-agent-studio:latest` → `http://localhost:8080/studio/` | [Docker Guide](./docs/DOCKER.md) |
+| **1. Windows Pure-Go Desktop** | Creators & personal local use (zero Docker/Node setup) | Download `image-agent-studio-desktop-go-v*-windows-amd64.zip` from [Releases](https://github.com/margetrp-hub/CraftStudio/releases) and launch the `.exe` | [Windows Desktop](./docs/WINDOWS-DESKTOP.md) |
+| **2. Single-Container Go Docker** | Instant self-hosting (UI + Go server + SQLite WAL) | `docker run -d --name image-agent-studio --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --cap-drop ALL --security-opt no-new-privileges:true -p 127.0.0.1:8080:8080 -v studio-go-data:/data ghcr.io/margetrp-hub/craftstudio:latest` → `http://localhost:8080/studio/` | [Docker Guide](./docs/DOCKER.md) |
 | **3. Local Dev from Source** | Contributors, macOS/Linux local use & customization | `npm ci && npm run dev:local` → `http://127.0.0.1:5173/studio.html` | [Contributing](./CONTRIBUTING.md) |
 | **4. Gateway Production Compose** | Existing **Sub2API / NewAPI** API-relay teams | `cp .env.example .env` (set `AI_GATEWAY_BASE_URL` & `STUDIO_ALLOWED_ORIGINS`), `docker compose up --build -d` → `http://localhost:8080/studio/` | [Providers & Adapters](./docs/PROVIDERS.md) |
 
@@ -68,7 +68,7 @@ docker run -d --name image-agent-studio-standalone \
   -p 127.0.0.1:8080:8080 -v studio-standalone-data:/data \
   -e STUDIO_AUTH_MODE=standalone -e STUDIO_CREDITS_ENABLED=true \
   -e STUDIO_MASTER_KEY="$(openssl rand -hex 32)" \
-  ghcr.io/margetrp-hub/image-agent-studio:latest
+  ghcr.io/margetrp-hub/craftstudio:latest
 ```
 
 **Windows (`PowerShell`)**:
@@ -81,7 +81,7 @@ docker run -d --name image-agent-studio-standalone `
   -p 127.0.0.1:8080:8080 -v studio-standalone-data:/data `
   -e STUDIO_AUTH_MODE=standalone -e STUDIO_CREDITS_ENABLED=true `
   -e STUDIO_MASTER_KEY="$MasterKey" `
-  ghcr.io/margetrp-hub/image-agent-studio:latest
+  ghcr.io/margetrp-hub/craftstudio:latest
 ```
 
 Then open `http://localhost:8080/studio/admin.html` to complete first-time administrator setup directly in the UI (on public hosts set `STUDIO_BOOTSTRAP_TOKEN`, or run the container CLI — **Bash**: `printf '%s\n' 'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin` / **PowerShell**: `'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`). When managing Compose via `deploy/quickstart/docker-compose.go.yml`, use `npm run ops:self-check:quickstart` & `npm run ops:upgrade:quickstart`.
@@ -159,7 +159,7 @@ Note: **Image Agent Canvas** is a separate Codex plugin repository and is not bu
 
 ## Deployment & Release Options
 
-- **Deployment Guides**: Self-host via [Docker Quickstart & Compose](./docs/DOCKER.md) (including prebuilt multi-arch `ghcr.io/margetrp-hub/image-agent-studio:latest` for `linux/amd64` + `linux/arm64`), [Full Deployment Guide](./docs/DEPLOY.md), or [VPS Git Sync](./docs/VPS-GIT-SYNC.md) (standard sync paths: `/opt/image-agent-studio-repo`, `/var/www/image-agent-studio`, `/opt/image-agent-studio`, `/var/lib/image-agent-studio`; or copy only the extracted `deploy/lite/` archive to run gateway deployments standalone — see [Deploy Presets](./deploy/README.md) and [Operations Guide](./docs/OPERATIONS.md)).
+- **Deployment Guides**: Self-host via [Docker Quickstart & Compose](./docs/DOCKER.md) (including prebuilt multi-arch `ghcr.io/margetrp-hub/craftstudio:latest` for `linux/amd64` + `linux/arm64`), [Full Deployment Guide](./docs/DEPLOY.md), or [VPS Git Sync](./docs/VPS-GIT-SYNC.md) (standard sync paths: `/opt/image-agent-studio-repo`, `/var/www/image-agent-studio`, `/opt/image-agent-studio`, `/var/lib/image-agent-studio`; or copy only the extracted `deploy/lite/` archive to run gateway deployments standalone — see [Deploy Presets](./deploy/README.md) and [Operations Guide](./docs/OPERATIONS.md)).
 - **Release Archives**:
   - `npm run package:desktop:go` builds Windows Desktop Go zip + Linux `amd64`/`arm64` Server Go tarballs + `.sha256` checksums (verified via `--headless-check`).
   - `npm run package:release` builds `image-agent-studio-core-update-*.zip` (static frontend) and `image-agent-studio-service-update-*.zip` for offline upgrades.
@@ -197,7 +197,7 @@ npm run check:local
 
 Contributions, bug reports, and provider adapter suggestions are welcome!
 
-- Share ideas, showcase creations, or ask questions in **[GitHub Discussions](https://github.com/margetrp-hub/image-agent-studio/discussions)**.
+- Share ideas, showcase creations, or ask questions in **[GitHub Discussions](https://github.com/margetrp-hub/CraftStudio/discussions)**.
 - Read [CONTRIBUTING.md](./CONTRIBUTING.md) ([简体中文](./CONTRIBUTING.zh-CN.md)), our [3-Step Provider Adapter Guide](./docs/adapters/README.md#how-to-add-a-new-provider-adapter-3-step-developer-guide), [CSS Architecture](./docs/CSS-ARCHITECTURE.md), and [Code of Conduct](./CODE_OF_CONDUCT.md).
 - Report security issues privately via [GitHub Security Advisories](./SECURITY.md).
 - Licensed under the [MIT License](./LICENSE).

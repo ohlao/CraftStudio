@@ -1,8 +1,8 @@
 blank_issues_enabled: true
 contact_links:
   - name: Community Discussions
-    url: https://github.com/margetrp-hub/image-agent-studio/discussions
+    url: https://github.com/margetrp-hub/CraftStudio/discussions
     about: Ask usage questions, share creations, or suggest presets with other creators.
   - name: Security Vulnerability Disclosure
-    url: https://github.com/margetrp-hub/image-agent-studio/security/advisories/new
+    url: https://github.com/margetrp-hub/CraftStudio/security/advisories/new
     about: Please report security vulnerabilities privately through Security Advisories instead of public issues.
