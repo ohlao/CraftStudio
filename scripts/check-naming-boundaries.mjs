@@ -86,8 +86,8 @@ if (!packageJson.description?.includes('image creation workstation')) {
 
 mustInclude('package.json', '"check:naming": "node scripts/check-naming-boundaries.mjs"', 'naming boundaries need a dedicated local gate');
 mustInclude('package.json', 'npm run check:naming', 'check:local should include the naming boundary gate');
-mustInclude('README.md', '# Image Agent Studio', 'English README must present the canonical product name');
-mustInclude('README.zh-CN.md', '# Image Agent Studio', 'Chinese README must present the canonical product name');
+mustInclude('README.md', '# CraftStudio', 'English README must present the canonical product name');
+mustInclude('README.zh-CN.md', '# CraftStudio', 'Chinese README must present the canonical product name');
 mustInclude('docs/NAMING-LINES.md', '# Naming Lines', 'naming policy must be documented');
 mustInclude('docs/NAMING-LINES.md', '## Product Line', 'product line must be explicit');
 mustInclude('docs/NAMING-LINES.md', '## Codex Plugin Line', 'Codex plugin line must be explicit');
