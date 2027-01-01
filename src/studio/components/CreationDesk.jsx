@@ -343,9 +343,9 @@ export function CreationDesk({ sessionState, libraryState, providerState, onboar
   useEffect(() => {
     const wasActive = prevWorkflowCanvasActiveRef.current;
     prevWorkflowCanvasActiveRef.current = workflowCanvasActive;
-    if (wasActive || !workflowCanvasActive) return undefined;
+    if (wasActive || !workflowCanvasActive || state.canvasPerformanceMode) return undefined;
     const nodes = canvasNodesRef.current;
-    if (!Array.isArray(nodes) || !nodes.length) return undefined;
+    if (!Array.isArray(nodes) || !nodes.length || nodes.length > 12) return undefined;
     if (canvasView.x !== 0 || canvasView.y !== 0 || canvasView.zoom !== 1) return undefined;
     let innerFrame = 0;
     const outerFrame = window.requestAnimationFrame(() => {

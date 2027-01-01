@@ -1,5 +1,11 @@
 ﻿# Release Notes
 
+## 27.1.3
+
+### Highlights
+
+- **Large-Canvas Virtualization Fix**: Skips automatic initial fit-all framing when entering Infinite Canvas on large performance-mode boards (`> 12` nodes), keeping offscreen node virtualization active until **Fit all images** is explicitly invoked. Includes all CraftUI Paper & Ink visual overhaul changes from `v27.1.2`.
+
 ## 27.1.2
 
 ### Highlights

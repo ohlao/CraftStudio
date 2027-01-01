@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [27.1.3] - 2027-01-01
+
+### Fixed
+- **Large-Canvas Virtualization Guard**: Skipped automatic initial fit-all framing when switching into Infinite Canvas on large performance-mode boards (`> 12` nodes or `canvasPerformanceMode`), preserving offscreen node virtualization until the user explicitly triggers **Fit all images**.
+
 ## [27.1.2] - 2027-01-01
 
 ### Added
@@ -455,7 +460,8 @@ Platform suppliers require administrator configuration and publication. This rel
 - Added the local development proxy `VITE_DEV_SUB2API_PROXY_TARGET` for real upstream testing.
 - Reworked image/video workspaces, template library, inspiration plaza, history records, deployment docs, acknowledgements, and asset-library protection notes.
 
-[Unreleased]: https://github.com/ohlao/CraftStudio/compare/v27.1.2...HEAD
+[Unreleased]: https://github.com/ohlao/CraftStudio/compare/v27.1.3...HEAD
+[27.1.3]: https://github.com/ohlao/CraftStudio/compare/v27.1.2...v27.1.3
 [27.1.2]: https://github.com/ohlao/CraftStudio/compare/v27.1.1...v27.1.2
 [27.1.1]: https://github.com/ohlao/CraftStudio/compare/v1.0.53...v27.1.1
 [1.0.39]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.38...v1.0.39
