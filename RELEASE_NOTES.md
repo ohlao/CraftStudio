@@ -1,5 +1,17 @@
 ﻿# Release Notes
 
+## 27.1.1
+
+### Highlights
+
+- **CraftStudio Brand Unification & Fresh Visual Assets**: Unified external UI branding, sidebar/page titles, PWA manifest, and Go Windows desktop dialogs to **CraftStudio** (retaining internal `image-agent-studio` package/Go module/release archive/VPS path identifiers strictly for backward compatibility, documented in `docs/NAMING-LINES.md`). Retook all 12 EN/ZH screenshots and added a 27-second workflow demo GIF to the README.
+- **Updated External Entrypoints & Beginner-First Docs**: Migrated all README badges, Releases, Discussions, GHCR image (`ghcr.io/ohlao/craftstudio:latest`), Security Advisories, and deployment guides to `ohlao/CraftStudio` and the active live demo (`https://studio.ohlao.cfd`). Restructured EN/ZH READMEs with a 3-step quick start, 3 real-world use cases, a comparison table vs. ComfyUI & Open WebUI, release cadence notes, and an explicit Deployer Responsibility notice for public deployments.
+- **UX Craft & Embedded Integration Upgrades (since `v1.0.53`)**:
+  - Landed 130-term UX craft upgrades, undoable toasts, zero-result rescue states, settings appearance fixes, and gesture hardening.
+  - Added embedded mode host theme token sync, slim embedded chrome, and automatic same-origin gateway session exchange.
+  - Hardened auth & media handling with same-origin parent validation before clearing session, blob URL revocation on generation cancel, and updated Node/Go/runtime dependencies.
+- **Calendar Versioning Transition (`vYY.M.N`)**: Transitions from `v1.0.x` to SemVer-compatible Calendar Versioning (`v27.1.1`) so release cadence and freshness are immediately visible without breaking automated updaters or container tag ordering.
+
 ## 1.0.53
 
 ### Highlights

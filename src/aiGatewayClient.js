@@ -63,7 +63,7 @@ const STANDALONE_PROVIDER_KEY = Object.freeze({
   key: 'studio-managed',
   displayKey: 'Server managed',
   status: 'active',
-  scope: 'Image Studio',
+  scope: 'CraftStudio',
   synthetic: true
 });
 

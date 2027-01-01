@@ -1,7 +1,7 @@
 {
   "name": "image-agent-studio",
   "private": true,
-  "version": "1.0.53",
+  "version": "27.1.1",
   "type": "module",
   "scripts": {
     "check:deploy": "node scripts/check-deploy-config.mjs",
@@ -136,7 +136,7 @@
   "description": "Self-hosted AI image creation workstation for image & video workflows, backed by a pure-Go server, Edge WebView2 desktop client, and single-container Docker quickstart.",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/margetrp-hub/CraftStudio.git"
+    "url": "git+https://github.com/ohlao/CraftStudio.git"
   },
   "keywords": [
     "ai-image",
@@ -168,9 +168,9 @@
   "author": "ohlao",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/margetrp-hub/CraftStudio/issues"
+    "url": "https://github.com/ohlao/CraftStudio/issues"
   },
-  "homepage": "https://github.com/margetrp-hub/CraftStudio#readme",
+  "homepage": "https://studio.ohlao.cfd",
   "devDependencies": {
     "@babel/parser": "^8.1.3",
     "@vitejs/plugin-react": "^6.3.0",

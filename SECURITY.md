@@ -1,6 +1,6 @@
 ﻿# Security Policy & Architecture Boundary
 
-Image Agent Studio is a self-hosted creation workstation for AI image and video APIs. It is not a model gateway, account pool, or moderation layer.
+CraftStudio (formerly Image Agent Studio) is a self-hosted creation workstation for AI image and video APIs. It is not a model gateway, account pool, or moderation layer.
 
 ## Supported Auth & Deployment Modes
 
@@ -8,7 +8,7 @@ Image Agent Studio is a self-hosted creation workstation for AI image and video 
 - **`STUDIO_AUTH_MODE=gateway`** *(default for split Compose)*: Delegates user identity, quota, and billing to an external Sub2API / New API gateway.
 - **`STUDIO_AUTH_MODE=standalone`**: Multi-user Go + SQLite WAL deployment with PBKDF2-SHA256 password hashing (600,000 iterations), AES-256-GCM encrypted provider connection envelopes (`STUDIO_MASTER_KEY`), and optional credit/CDK ledgers.
 
-## Built-in Security Controls (`v1.0.34+`)
+## Built-in Security Controls (Pure-Go Architecture)
 
 1. **Full-Stack Outbound SSRF Protection (`apps/server-go/internal/netguard`)**:
    - Every server-side outbound request (`gatewayRequestMethod`, `fetchGatewayModels`, `resolveStandaloneProvider`, `handlePromptRoute`, and `sqliteauth` provider binding/verification) validates URLs via `netguard.ValidateOutboundURL` and uses `netguard.NewSafeHTTPClient`.
@@ -33,16 +33,25 @@ Image Agent Studio is a self-hosted creation workstation for AI image and video 
 - Keep `STUDIO_ALLOW_PRIVATE_PROVIDER_URLS=false` unless you deliberately connect to trusted internal LAN services.
 - Keep `STUDIO_DATA_DIR` outside web static roots and back it up before upgrades.
 
+## Deployer & Content Compliance Responsibilities
+
+CraftStudio delegates model-level content moderation to the connected upstream provider or gateway. If you operate a public or multi-user CraftStudio instance, **you as the deployer are solely responsible for**:
+
+- **Content compliance & acceptable use**: Enforcing applicable laws, age/content policies, and upstream provider terms of service on prompts and generated outputs.
+- **Data retention & privacy**: Defining and communicating retention periods, backups, access controls, and deletion workflows for locally stored prompts, sessions, user accounts, and generated media under `STUDIO_DATA_DIR`.
+- **Uploaded asset rights**: Ensuring users are authorized to upload and process reference images, masks, and video files sent to upstream model APIs.
+
 ## Supported Versions
 
 | Version | Supported | Notes |
 | :--- | :--- | :--- |
-| `1.0.x` (Pure-Go Core & Web UI) | Yes | Active security patches and CI verification |
-| `< 1.0` (Retired Node/Electron prototypes) | No | Upgrade to `1.0.34+` |
+| `v27.x` (`vYY.M.N` Pure-Go Core & Web UI) | Yes | Active release line with CI verification and security patches |
+| `v1.0.x` (Legacy Pure-Go Core) | Security fixes via upgrade | Upgrade to the latest `vYY.M.N` release |
+| `< 1.0` (Retired Node/Electron prototypes) | No | Unsupported |
 
 ## Reporting a Vulnerability & SLA
 
-Please report security vulnerabilities privately via [GitHub Security Advisories](https://github.com/margetrp-hub/image-agent-studio/security/advisories/new) instead of opening public issues. For enterprise compliance inquiries or fallback maintainer contact when advisories are inaccessible, use the maintainer contact details listed on the repository owner profile (`@margetrp-hub`). Do not include live API keys, bearer tokens, or private deployment logs in public reports.
+Please report security vulnerabilities privately via [GitHub Security Advisories](https://github.com/ohlao/CraftStudio/security/advisories/new) instead of opening public issues. For enterprise compliance inquiries or fallback maintainer contact when advisories are inaccessible, use the maintainer contact details listed on the repository owner profile (`@ohlao`). Do not include live API keys, bearer tokens, or private deployment logs in public reports.
 
 - **Initial acknowledgment**: within **48 hours**.
 - **Triage & remediation plan**: within **7 calendar days**, including severity assessment and target fix release window.

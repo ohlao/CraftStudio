@@ -1,47 +1,103 @@
-# CraftStudio（原 Image Agent Studio）
+# CraftStudio
 
-[![CI](https://github.com/margetrp-hub/CraftStudio/actions/workflows/ci.yml/badge.svg)](https://github.com/margetrp-hub/CraftStudio/actions/workflows/ci.yml)
+[![CI](https://github.com/ohlao/CraftStudio/actions/workflows/ci.yml/badge.svg)](https://github.com/ohlao/CraftStudio/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Go 1.26](https://img.shields.io/badge/Go-1.26-00ADD8.svg)](./apps/server-go/go.mod)
 [![Node 22+](https://img.shields.io/badge/Node-22%2B-339933.svg)](./package.json)
-[![Release](https://img.shields.io/github/v/release/margetrp-hub/CraftStudio)](https://github.com/margetrp-hub/CraftStudio/releases)
+[![Release](https://img.shields.io/github/v/release/ohlao/CraftStudio)](https://github.com/ohlao/CraftStudio/releases)
 
-**[简体中文](./README.zh-CN.md)** · **[English](./README.md)** · **[在线演示](https://studio.yhoo.lol)** · **[3 分钟快速上手](./docs/QUICKSTART.zh-CN.md)** · **[文档总目录](./docs/README.md)**
+**[简体中文](./README.zh-CN.md)** · **[English](./README.md)** · **[在线演示](https://studio.ohlao.cfd)** · **[3 分钟快速上手](./docs/QUICKSTART.zh-CN.md)** · **[文档总目录](./docs/README.md)**
 
-开源自托管 AI 图像与视频创作工作站 —— 在同一工作区内打通提示词工程、参考图生图、Mask 局部重绘、无限画布分支迭代、任务队列与持久化资产管理。自 `v1.0.34` 起采用 **纯 Go 服务端（内置 SQLite WAL）** 与 **零 Electron 依赖 Edge WebView2 桌面端（`apps/desktop-go`）**。
+**面向 API 中转站与官方模型接口的开源自托管 AI 图像 / 视频创作工作站 —— 零 Electron、无需本地显卡、内置无限画布分支迭代。**
 
-> **原生多协议模型支持**：开箱内置 **xAI Grok**（`https://api.x.ai/v1`、`grok-imagine-image`、`xai-compatible` 异步视频轮询）、**OpenAI**（`gpt-image-2`、`/v1/images/edits`、`/v1/responses`）、**Google Gemini**（原生 `/v1beta` 生图分发）、**OpenRouter**、**NewAPI** 与 **Sub2API** 一键预设与服务端适配。
+传统 AI 生图工具往往两头为难：ComfyUI 功能强但依赖本地 GPU 与繁琐模型权重；通用聊天界面则把提示词、参考图、Mask 局部重绘和多轮改图散落在扁平对话流里。**CraftStudio** 把单图精修、参考图/Mask 重绘、无限画布父子派生、AI 自动审片调优与持久化资产库收进同一个工作区，由 **纯 Go 服务端（`apps/server-go` + 内置 SQLite WAL）** 和 **零 Electron Edge WebView2 桌面端（`apps/desktop-go`）** 驱动。
 
-![Image Agent Studio 中文工作台](docs/screenshots/workstation-zh.png)
+> **原生多协议模型支持**：一键内置 **OpenAI**（`gpt-image-2`、`/v1/images/edits`、`/v1/responses`）、**Google Gemini**（原生 `/v1beta` 生图分发）、**xAI Grok**（`grok-imagine-image` 与 `xai-compatible` 异步视频轮询）、**OpenRouter**、**NewAPI**、**Sub2API** 及任意 OpenAI 兼容中转站。
+
+![CraftStudio 30 秒完整工作流演示](docs/screenshots/demo-workflow.gif)
 
 <details>
-<summary>更多实景截图：亮色主题、灵感广场与 390px 移动端画布（点击展开）</summary>
+<summary>高清实景截图：暗色 / 亮色工作台、无限画布、灵感广场与 390px 移动端（点击展开）</summary>
 
 <p align="center">
-  <img src="docs/screenshots/workstation-light-zh.png" alt="Image Agent Studio 亮色主题工作台（中文）" width="100%" />
+  <img src="docs/screenshots/workstation-zh.png" alt="CraftStudio 暗色主题工作台（中文）" width="100%" />
 </p>
 <p align="center">
-  <img src="docs/screenshots/gallery-zh.png" alt="Image Agent Studio 灵感广场与预设筛选（中文）" width="100%" />
+  <img src="docs/screenshots/workstation-light-zh.png" alt="CraftStudio 亮色主题工作台（中文）" width="100%" />
 </p>
 <p align="center">
-  <img src="docs/screenshots/mobile-zh.png" alt="Image Agent Studio 390px 移动端画布工作流（暗色中文）" width="390" />
+  <img src="docs/screenshots/canvas-workflow-zh.png" alt="CraftStudio 无限画布分支派生工作流（中文）" width="100%" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/gallery-zh.png" alt="CraftStudio 灵感广场与预设筛选（中文）" width="100%" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/mobile-zh.png" alt="CraftStudio 390px 移动端画布工作流（中文）" width="390" />
 </p>
 
 </details>
 
-<p align="center">
-  <img src="docs/screenshots/canvas-workflow-zh.png" alt="Image Agent Studio 无限画布分支派生工作流" width="100%" />
-</p>
+---
+
+## 3 步跑起来
+
+无需外接数据库，无需本地显卡，按你的环境选一条最快路径：
+
+### 路径 A：Windows 绿色桌面版（免 Docker / 免命令行）
+1. 前往 **[Releases](https://github.com/ohlao/CraftStudio/releases)** 下载 `image-agent-studio-desktop-go-v*-windows-amd64.zip` 并解压。
+2. 双击运行 `Image-Agent-Studio-Desktop.exe`（自动拉起内嵌 Go 引擎与 Edge WebView2 窗口）。
+3. 在新手向导点选 **7 个一键服务商预设** 之一，粘贴你的 API Key（仅存当前标签页 `sessionStorage`），即可直接出图。
+
+### 路径 B：Docker 单容器自托管（Linux / macOS / VPS）
+1. 一条命令拉起官方多架构纯 Go 镜像（`linux/amd64` + `linux/arm64`）：
+   ```bash
+   docker run -d --name craftstudio \
+     --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+     --cap-drop ALL --security-opt no-new-privileges:true \
+     -p 127.0.0.1:8080:8080 -v studio-go-data:/data \
+     ghcr.io/ohlao/craftstudio:latest
+   ```
+2. 浏览器打开 `http://localhost:8080/studio/`。
+3. 在弹窗中选择你的服务商预设并测试连通性（也可以先点「先跳过，随便看看」体验灵感广场）。
+
+> 想先体验再部署？直接访问公开演示站 **[studio.ohlao.cfd](https://studio.ohlao.cfd)** —— 无需注册即可浏览灵感广场，或自带个人 API Key（BYOK，密钥不落盘服务端）直接生图测试。
 
 ---
 
-## 60 秒快速上手
+## 3 个真实落地场景
 
-**2 问极简决策树** —— 5 秒选出最适合你的启动方式：
+1. **Sub2API / NewAPI 中转站的专属前端图像与视频工作台**
+   站长已有成熟的中转网关管理用户与余额，只需以 `gateway` 模式（或使用零后台轻量包 `image-agent-studio-lite-*.tar.gz`）挂载 CraftStudio，就能让用户获得 Mask 重绘、多参考图连续创作、无限画布改图与云端历史记录，无需另建第二套计费体系。
+2. **个人创作者的零 Electron 本地便携工作站**
+   习惯调用 OpenAI、Gemini、xAI Grok 或国内中转站 API 的创作者，在 Windows 上直接运行纯 Go 绿色单文件桌面端（macOS/Linux 用 `npm run dev:local`）。每次生成的提示词、派生关系、PNG `tEXt` 元数据、A/B 滑块对比和批量 ZIP 导出都沉淀在本地 SQLite WAL 中，不占内存、不绑云盘。
+3. **团队与工作室的一体化独立多用户积分站**
+   开启 `STUDIO_AUTH_MODE=standalone` 即可在单个非 root Go 容器内获得 PBKDF2-SHA256 独立账号体系、AES-256-GCM 加密上游渠道密钥、积分/CDK 账本与 `/studio/admin.html` 运营后台，开箱即用。
+
+---
+
+## 与 ComfyUI / Open WebUI 的定位对比
+
+| 对比维度 | **CraftStudio** | **ComfyUI** | **Open WebUI** |
+| :--- | :--- | :--- | :--- |
+| **核心定位** | 面向 API 的专业 AI 图像 / 视频创作工作站 | 本地节点流生图与模型工作流编排工具 | 通用大语言模型聊天界面（附带生图插件） |
+| **硬件门槛** | **零本地 GPU**，全走官方 API 或自建中转站 | 依赖本地独立显卡与数十 GB 模型权重 | 轻量服务端（本地跑模型时需配合 Ollama GPU） |
+| **创作与迭代体验** | **单图精修 + 无限画布父子派生链路**、A/B 对比、Mask 涂抹重绘 | 底层节点连线（自由度极高，但上手与维护成本重） | 线性聊天流（参考图、多版对比与分支改图较零散） |
+| **中转站与多协议适配** | 原生内置 **OpenAI、Gemini `/v1beta`、xAI Grok 视频、OpenRouter、NewAPI、Sub2API** | 侧重本地权重，API 需靠第三方节点插件 | 对话协议强，但多协议图像编辑与异步视频支持有限 |
+| **桌面端与部署体积** | **纯 Go 单二进制** + 零 Electron WebView2 绿包 | Python 生态 + 庞大 PyTorch/CUDA 环境 | Python/Docker Web 架构（无原生轻量桌面端） |
+| **最适合谁** | API 创作者、国内中转站站长、追求即开即用的设计团队 | 本地炼丹、ControlNet / LoRA 深度节点流玩家 | 以日常文字问答为主、偶尔顺手画一张图的用户 |
+
+---
+
+## 完整部署方式与运行模式
+
+<details>
+<summary>查看 4 种启动方式、3 种运行模式（local / gateway / standalone）与多用户一键启动命令（点击展开）</summary>
+
+### 2 问极简决策树
 
 1. **平时使用 Docker 吗？**
    - **不用（Windows 本机直接画图）** → 下载 **Windows 纯 Go 桌面绿包 `.zip`**（方式 1，双击即用）。
-   - **不用（macOS / Linux 本机）** → 使用 **方式 3** 直接从源码拉起（`npm ci && npm run dev:local`）。
+   - **不用（macOS / Linux 本机）** → 使用 **方式 3** 直接从源码拉起（`npm ci && npm run dev:local`），或在 Releases 下载 Linux 单二进制包。
    - **用 Docker** → 看第 2 问。
 2. **需要内置多用户账号与积分后台吗？**
    - **不需要（个人使用或已挂载 Sub2API / NewAPI 网关）** → 运行 **Go 单容器极简版**（方式 2）或 **网关模式 Compose**（方式 4）。
@@ -49,44 +105,10 @@
 
 | 使用方式 | 适用人群 | 启动命令 / 下载 | 文档 |
 | :--- | :--- | :--- | :--- |
-| **1. Windows 纯 Go 桌面版（推荐）** | 个人创作者，零命令行/Docker 门槛 | 从 [Releases](https://github.com/margetrp-hub/CraftStudio/releases) 下载 `image-agent-studio-desktop-go-v*-windows-amd64.zip` 解压运行 | [桌面端说明](./docs/WINDOWS-DESKTOP.zh-CN.md) |
-| **2. Go 单容器极简版** | 个人或团队 1 条命令自托管（内置前端 + Go + SQLite） | `docker run -d --name image-agent-studio --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --cap-drop ALL --security-opt no-new-privileges:true -p 127.0.0.1:8080:8080 -v studio-go-data:/data ghcr.io/margetrp-hub/craftstudio:latest` → `http://localhost:8080/studio/` | [Docker 部署](./docs/DOCKER.zh-CN.md) |
+| **1. Windows 纯 Go 桌面版（推荐）** | 个人创作者，零命令行/Docker 门槛 | 从 [Releases](https://github.com/ohlao/CraftStudio/releases) 下载 `image-agent-studio-desktop-go-v*-windows-amd64.zip` 解压运行 | [桌面端说明](./docs/WINDOWS-DESKTOP.zh-CN.md) |
+| **2. Go 单容器极简版** | 个人或团队 1 条命令自托管（内置前端 + Go + SQLite） | `docker run -d --name craftstudio --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --cap-drop ALL --security-opt no-new-privileges:true -p 127.0.0.1:8080:8080 -v studio-go-data:/data ghcr.io/ohlao/craftstudio:latest` → `http://localhost:8080/studio/` | [Docker 部署](./docs/DOCKER.zh-CN.md) |
 | **3. 本地源码一键开发** | 开发者、macOS/Linux 本地运行与贡献者 | `npm ci && npm run dev:local` → `http://127.0.0.1:5173/studio.html` | [贡献指南](./CONTRIBUTING.zh-CN.md) |
 | **4. 网关模式 Docker Compose** | 已有 **Sub2API / NewAPI** 的多用户站点 | `cp .env.example .env`（填 `AI_GATEWAY_BASE_URL` 与 `STUDIO_ALLOWED_ORIGINS`），执行 `docker compose up --build -d` → `http://localhost:8080/studio/` | [供应商与适配](./docs/PROVIDERS.md) |
-
-<details>
-<summary>免编译 GHCR 独立多用户积分站一键启动（支持 Bash 与 Windows PowerShell）</summary>
-
-> 容器隔离提示：采用独立容器名 `image-agent-studio-standalone` 与独立数据卷 `studio-standalone-data`，避免与方式 2 冲突；若 `:8080` 已被占用，请先 `docker stop image-agent-studio` 或更换端口（`-p 127.0.0.1:8081:8080 -e STUDIO_ALLOWED_ORIGINS=http://localhost:8081,http://127.0.0.1:8081`）。请保持 `--read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --cap-drop ALL --security-opt no-new-privileges:true`。
-
-**Linux / macOS / Git Bash (`bash`)**：
-
-```bash
-docker run -d --name image-agent-studio-standalone \
-  --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
-  --cap-drop ALL --security-opt no-new-privileges:true \
-  -p 127.0.0.1:8080:8080 -v studio-standalone-data:/data \
-  -e STUDIO_AUTH_MODE=standalone -e STUDIO_CREDITS_ENABLED=true \
-  -e STUDIO_MASTER_KEY="$(openssl rand -hex 32)" \
-  ghcr.io/margetrp-hub/craftstudio:latest
-```
-
-**Windows (`PowerShell`)**：
-
-```powershell
-$rng = [Security.Cryptography.RandomNumberGenerator]::Create(); $b = New-Object byte[] 32; $rng.GetBytes($b); $MasterKey = ($b | ForEach-Object { '{0:x2}' -f $_ }) -join ''
-docker run -d --name image-agent-studio-standalone `
-  --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m `
-  --cap-drop ALL --security-opt no-new-privileges:true `
-  -p 127.0.0.1:8080:8080 -v studio-standalone-data:/data `
-  -e STUDIO_AUTH_MODE=standalone -e STUDIO_CREDITS_ENABLED=true `
-  -e STUDIO_MASTER_KEY="$MasterKey" `
-  ghcr.io/margetrp-hub/craftstudio:latest
-```
-
-启动后访问 `http://localhost:8080/studio/admin.html` 即可在页面引导中直接初始化首个管理员（公网访问请配置 `STUDIO_BOOTSTRAP_TOKEN`，或使用容器命令——**Bash**：`printf '%s\n' 'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin` / **PowerShell**：`'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`）。若使用 `deploy/quickstart/docker-compose.go.yml` 管理，可用 `npm run ops:self-check:quickstart` 与 `npm run ops:upgrade:quickstart`。
-
-</details>
 
 ### 三种运行模式对比（`local` / `gateway` / `standalone`）
 
@@ -96,7 +118,36 @@ docker run -d --name image-agent-studio-standalone `
 | **`gateway`**（标准 Compose 默认） | 已有 Sub2API / NewAPI 团队站 | 账号与额度归属上游网关；手动 API Key 仅存 `sessionStorage` | 网关凭据 + Studio 工作区 |
 | **`standalone`**（独立多用户站点） | 团队/商业积分与平台模型分发 | PBKDF2-SHA256 独立账号、AES-256-GCM 渠道密钥与积分/CDK 账本 | 纯 Go SQLite WAL（`auth.sqlite`） |
 
-**独立多用户积分站（`standalone`）Compose 快速启动**（单容器含账号与积分台账，Windows PowerShell 命令见 [Docker 部署手册](./docs/DOCKER.zh-CN.md)）：
+### 免编译 GHCR 独立多用户积分站一键启动（Bash & Windows PowerShell）
+
+**Linux / macOS / Git Bash (`bash`)**：
+
+```bash
+docker run -d --name craftstudio-standalone \
+  --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+  --cap-drop ALL --security-opt no-new-privileges:true \
+  -p 127.0.0.1:8080:8080 -v studio-standalone-data:/data \
+  -e STUDIO_AUTH_MODE=standalone -e STUDIO_CREDITS_ENABLED=true \
+  -e STUDIO_MASTER_KEY="$(openssl rand -hex 32)" \
+  ghcr.io/ohlao/craftstudio:latest
+```
+
+**Windows (`PowerShell`)**：
+
+```powershell
+$rng = [Security.Cryptography.RandomNumberGenerator]::Create(); $b = New-Object byte[] 32; $rng.GetBytes($b); $MasterKey = ($b | ForEach-Object { '{0:x2}' -f $_ }) -join ''
+docker run -d --name craftstudio-standalone `
+  --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m `
+  --cap-drop ALL --security-opt no-new-privileges:true `
+  -p 127.0.0.1:8080:8080 -v studio-standalone-data:/data `
+  -e STUDIO_AUTH_MODE=standalone -e STUDIO_CREDITS_ENABLED=true `
+  -e STUDIO_MASTER_KEY="$MasterKey" `
+  ghcr.io/ohlao/craftstudio:latest
+```
+
+启动后访问 `http://localhost:8080/studio/admin.html` 即可完成首个管理员初始化（公网部署请设置 `STUDIO_BOOTSTRAP_TOKEN`，或通过容器 CLI `docker exec -i craftstudio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin` 创建）。默认单次请求体上限为 **120 MiB**，单张图片上限为 **32 MiB**，灵感分享单视频原始文件上限为 **88 MiB**。
+
+**独立多用户积分站（`standalone`）Compose 快速启动**（Windows PowerShell 命令见 [Docker 部署手册](./docs/DOCKER.zh-CN.md)）：
 
 ```bash
 cp deploy/quickstart/.env.quickstart.example deploy/quickstart/.env.quickstart && sed -i.bak '/^STUDIO_AUTH_MODE=/d;/^STUDIO_CREDITS_ENABLED=/d;/^STUDIO_MASTER_KEY=/d' deploy/quickstart/.env.quickstart && rm -f deploy/quickstart/.env.quickstart.bak
@@ -104,79 +155,50 @@ printf "STUDIO_AUTH_MODE=standalone\nSTUDIO_CREDITS_ENABLED=true\nSTUDIO_MASTER_
 docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart/docker-compose.go.yml up --build -d --force-recreate
 ```
 
-启动后访问 `http://localhost:8080/studio/admin.html` 完成首个管理员初始化创建（若为源码开发环境也可执行 `npm run auth:create-admin`；默认单次请求体上限为 **120 MiB**，单张图片上限为 **32 MiB**，灵感分享单视频原始文件上限为 **88 MiB**）。
+</details>
 
 ---
 
-## 新手引导与开箱体验
+## 新手引导与核心能力
 
-打开工作站后，内置新手引导帮你 1 分钟内完成首次出图：
+- **1 分钟新手向导**：内置 7 大服务商一键预设（**OpenAI 官方**、**Google Gemini**、**xAI Grok**、**OpenRouter**、**NewAPI**、**Sub2API**、**自定义兼容接口**）、URL 智能纠偏（自动整理多贴的 `/v1/images/generations` 或漏掉的 `https://`）、实时连通测试与 `sessionStorage` 标签页级密钥隔离。
+- **多协议智能路由**：文生图（`/v1/images/generations`）、参考图与 Mask 局部重绘（`/v1/images/edits`）、异步视频轮询（`xai-compatible` / `video-compatible`）、提示词优化与以图反推（`/v1/chat/completions`）、显式 `/v1/responses` 兼容以及 Google Gemini 原生 `/v1beta` 生图分发。
+- **专业创作工作链**：单图精修（含 AI 自动审片调优闭环）+ 无限画布父子派生连线、A/B 滑块对比（`CompareOverlay`）、`Ctrl/Cmd + K` 命令面板、5 套外观语言与深浅模式、PNG `tEXt` 元数据读写、纯前端批量 ZIP 导出、完整 **简体中文 / English** 双语切换与无密钥泄露风险的 **只读 Agent Bridge**（[docs/AGENT-BRIDGE.md](./docs/AGENT-BRIDGE.md)）。
+- **纯 Go 安全与持久化底座（`apps/server-go`）**：`CGO_ENABLED=0` 单二进制 + 纯 Go `modernc.org/sqlite` WAL，默认开启全栈出站 SSRF 防护（`netguard` 拦截私网/IPv4-mapped IPv6/CGNAT/云元数据 + DNS Pinning + 禁止重定向）、`TrustedProxies` 限流、响应脱敏、SVG CSP 沙盒与 `0700/0600` 原子落盘。
+- **纯 Go Windows 桌面端（`apps/desktop-go`）**：`//go:embed all:dist` 内嵌前端 + Edge WebView2（`go-webview2`）渲染，支持 `portable.flag` / 同级 `data/` 绿色便携模式、稳定端口探测（`18787..18799`）与 `Ctrl + Shift + D` 本地/远端一键切换。
 
-- **7 个一键服务商预设**：**OpenAI 官方**、**Google Gemini**、**xAI Grok**、**OpenRouter**、**NewAPI / 聚合站**、**Sub2API**、**自定义兼容接口** —— 自动填好地址与默认模型。
-- **URL 智能纠偏**：不小心粘贴了 `/v1/images/generations` 全路径、漏掉 `https://` 或多余尾斜杠，失焦或测试时自动整理。
-- **连通测试 & 密钥核对**：内置「测试连接」并针对 401 密钥错误 / 404 路径问题 / 跨域给出清晰中文诊断；密钥支持小眼睛切换核对，也可先点「先跳过，随便看看」。
-- **会话级密钥隔离**：手动填写真实 API Key 仅存当前标签页 `sessionStorage`，不会写入 `localStorage`、会话快照、历史记录或备份包。
-
-### xAI Grok 原生集成细节
-
-- **一键服务商预设**：[`src/studio/providers/presets.js`](./src/studio/providers/presets.js) 内置 `xai` 预设（默认 `https://api.x.ai/v1` 与 `grok-imagine-image` 文生图/编辑模型）。
-- **纯 Go 生图与异步视频执行器**：[`apps/server-go/internal/executor/executor.go`](./apps/server-go/internal/executor/executor.go) 与 [`apps/server-go/internal/executor/video.go`](./apps/server-go/internal/executor/video.go) 实现 `AdapterXAIImages` 和 `AdapterXAIVideos`，支持异步视频任务轮询、`X-Client-Request-ID` 请求追踪透传及瞬态错误有界重试。
-- **契约与单元测试**：由 `npm run check:xai`（[`scripts/check-xai-provider-contract.mjs`](./scripts/check-xai-provider-contract.mjs)）及 [`apps/server-go/internal/executor/video_test.go`](./apps/server-go/internal/executor/video_test.go) 持续校验。
-
-![首次启动一键预设引导](docs/screenshots/onboarding-quickstart-zh.png)
+![CraftStudio 首次启动一键预设引导](docs/screenshots/onboarding-quickstart-zh.png)
 
 ---
 
-## 核心特性与架构（`v1.0.34+`）
+## 项目边界与部署者责任
 
-- **多协议智能路由**：
-  - 文生图默认 `POST /v1/images/generations`，参考图/Mask 重绘 `POST /v1/images/edits`，提示词优化与以图反推提示词走 `POST /v1/chat/completions`，异步视频轮询支持 `xai-compatible` / `video-compatible`，原生支持 Google Gemini `/v1beta/models/{model}:generateContent`。
-- **纯 Go 生产服务端（`apps/server-go`）**：
-  - `CGO_ENABLED=0` 单二进制运行时，内置纯 Go `modernc.org/sqlite` WAL 模式；支持 `local`（本地单人）、`gateway`（挂载网关身份）与 `standalone`（独立多用户 PBKDF2-SHA256 + AES-256-GCM 凭据加密 + 积分/CDK 账本）三种模式。
-  - 默认启用全栈 SSRF 防护（`netguard` 拦截内网、IPv4-mapped IPv6、CGNAT 与云元数据并执行 DNS Pinning 与重定向禁止）、受信任代理 `TrustedProxies` 限流、SVG CSP 沙盒、`0700/0600` 原子文件落盘与响应脱敏。
-- **纯 Go Windows 桌面端（`apps/desktop-go`）**：
-  - 通过 `//go:embed all:dist` 将前端产物直接打进可执行文件，借助系统内置 Edge WebView2 渲染；支持同级 `data/` / `portable.flag` 绿色便携模式、稳定端口探测（`18787..18799`）与 `Ctrl + Shift + D` 本地/远端无缝切换。
-- **专业创作工具链与只读 Agent 桥接**：
-  - 单图工作流 + 无限画布父子派生连线、A/B 滑块对比（`CompareOverlay`）、`Ctrl/Cmd + K` 命令面板、PNG `tEXt` 元数据嵌入与解析、纯前端批量 ZIP 打包导出、全量 **简体中文 / English** 双语切换，以及无密钥泄露风险的 **只读 Agent Bridge**（`GET /studio-api/agent/context` 与 `/studio-api/generation-jobs/stream` SSE —— 详见 [Agent Bridge 指南](./docs/AGENT-BRIDGE.md)）。
+CraftStudio 专注做好**创作工作台**这一层，不是模型网关、账号池或计费系统：
 
----
-
-## 项目边界
-
-Image Agent Studio 专注做好**创作工作台**这一层，不是模型网关、账号池或计费系统：
-
-| Studio 负责 | 接入的服务商 / 网关负责 |
+| CraftStudio 负责 | 接入的服务商 / 网关负责 |
 | :--- | :--- |
 | 创作界面、无限画布与派生链路 | 模型推理与模型可用性 |
 | 项目、提示词、参考图与 Mask 连续性 | 账号体系、API Key 与额度计费 |
 | 协议路由规划与 SSE 队列状态跟踪 | 上游通道调度、重试与内容策略 |
 | 本地/服务端会话、历史图库与资产持久化 | 上游 SLA 与价格政策 |
 
+> **部署者责任说明**：CraftStudio 将模型层面的内容审核（moderation）交由所接入的上游服务商或网关处理。如果你将 CraftStudio 用于**公开站点或多用户运营部署**，部署方须自行承担以下责任：（1）依据所在地法律法规与上游服务商服务条款，对生成内容履行合规审查与使用规范约束；（2）明确并落实本地存储的提示词、会话、用户数据与生成媒体文件的留存周期、备份安全与删除机制；（3）确保用户上传的参考图、Mask 及视频素材具备合法版权与处理授权。安全加固清单见 [SECURITY.md](./SECURITY.md)。
+
 说明：**Image Agent Canvas** 是独立的 Codex 插件仓库，不打包进本工作站。
 
 ---
 
-## 部署与发布资产
+## 命名兼容、版本节奏与发布资产
 
-- **多架构容器与 VPS 部署**：支持拉取 `ghcr.io/margetrp-hub/craftstudio:latest`（`linux/amd64` + `linux/arm64` 免编译即跑）或源码自建；VPS Git 同步标准路径为 `/opt/image-agent-studio-repo`、`/var/www/image-agent-studio`、`/opt/image-agent-studio` 与 `/var/lib/image-agent-studio`（若只需网关轻量版，也可仅拷贝解压 `deploy/lite/` 归档包在 VPS 独立构建运行，详见 [VPS 部署指南](./docs/VPS-GIT-SYNC.zh-CN.md) 与 [部署预设索引](./deploy/README.md)）。
-- **版本构建与离线升级包**：
-  - `npm run package:desktop:go`：构建纯 Go Windows 桌面端 zip 与 Linux `amd64` / `arm64` 服务端 tar.gz（附 `.sha256`）。
-  - `npm run package:release`：生成离线升级包 `image-agent-studio-core-update-*.zip` 与 `image-agent-studio-service-update-*.zip`。
-  - `npm run package:lite`：生成无后台管理页面的网关轻量版 `image-agent-studio-lite-*.tar.gz`（详见 [Lite 发布说明](./docs/LITE-RELEASE.md)）。
-
----
-
-## 演进路线图（Roadmap）
-
-- **全链路 Go 后台调度与 Webhook 对等**：持续完善纯 Go 任务队列、恢复、Webhook 回调与多模态异步执行能力，进一步简化边缘与低配 VPS 部署。
-- **跨平台 Go 原生桌面端**：在保留单文件绿包与 SQLite WAL 可移植性的基础上，逐步拓展 macOS / Linux 桌面封装。
-- **可分享的工作流与风格配方**：支持工作流分镜连线与常用风格配方一键导入导出。
+- **命名与兼容说明**：本项目原名为 **Image Agent Studio**。目前所有对外品牌、界面文案、仓库地址（`ohlao/CraftStudio`）与官方容器镜像（`ghcr.io/ohlao/craftstudio:latest`）已统一为 **CraftStudio**；为确保既有站点升级脚本、Go 依赖与系统服务零破坏兼容，以下内部标识符**刻意保留 `image-agent-studio` 旧名**：npm 包名、Go module 路径（`github.com/margetrp-hub/image-agent-studio/...`）、Release 归档文件前缀（`image-agent-studio-desktop-go-*`、`image-agent-studio-server-go-*`、`image-agent-studio-core-update-*.zip`、`image-agent-studio-service-update-*.zip`、`image-agent-studio-lite-*.tar.gz`）以及 Linux VPS 默认安装目录与 systemd 服务名（`/opt/image-agent-studio`、`/var/lib/image-agent-studio`、`image-agent-studio-history`）。详见 [docs/NAMING-LINES.md](./docs/NAMING-LINES.md)。
+- **版本节奏与分支说明**：自 `v27.1.1` 起采用 SemVer 兼容日期版本号（`vYY.M.N`）。**[GitHub Releases](https://github.com/ohlao/CraftStudio/releases)** 发布经 CI 全量验证的稳定版二进制与多架构 GHCR 镜像（`latest` 始终指向最新稳定 Release），`main` 分支则包含两次稳定版之间的日常功能演进与修复。
+- **部署与运维手册**：[Docker 部署指南](./docs/DOCKER.zh-CN.md) · [完整部署指南](./docs/DEPLOY.zh-CN.md) · [VPS Git 同步部署](./docs/VPS-GIT-SYNC.zh-CN.md) · [Lite 轻量版说明](./docs/LITE-RELEASE.md) · [部署预设索引](./deploy/README.md) · [运维与管理后台手册](./docs/OPERATIONS.zh-CN.md)。
 
 ---
 
 ## 文档、验证与社区协作
 
-完整文档请查看 **[文档总目录](./docs/README.md)**（含 [部署指南](./docs/DEPLOY.zh-CN.md) 与 [运维手册](./docs/OPERATIONS.zh-CN.md)）。常用回归校验命令：
+完整文档请查看 **[文档总目录](./docs/README.md)**。常用回归校验命令：
 
 ```bash
 # 查看命令速查表
@@ -194,7 +216,7 @@ cd apps/server-go && go test -count=1 ./... && go vet ./... && cd ../desktop-go 
 npm run check:local
 ```
 
-- 欢迎前往 **[GitHub Discussions](https://github.com/margetrp-hub/CraftStudio/discussions)** 交流提问、展示作品或提议新服务商适配。
+- 欢迎前往 **[GitHub Discussions](https://github.com/ohlao/CraftStudio/discussions)** 交流提问、展示作品或提议新服务商适配。
 - 欢迎提 Issue 或 Pull Request：请先阅读 [CONTRIBUTING.zh-CN.md](./CONTRIBUTING.zh-CN.md)（[English](./CONTRIBUTING.md)）、[3 步新增服务商适配器指南](./docs/adapters/README.md#how-to-add-a-new-provider-adapter-3-step-developer-guide)、[CSS 样式层治理规范](./docs/CSS-ARCHITECTURE.md) 与 [行为准则](./CODE_OF_CONDUCT.md)。
-- 安全漏洞请勿在公开 Issue 披露，请通过 [GitHub Security Advisories](./SECURITY.md) 私密提交。
+- 安全漏洞请勿在公开 Issue 披露，请通过 [GitHub Security Advisories](https://github.com/ohlao/CraftStudio/security/advisories/new) 私密提交（详见 [SECURITY.md](./SECURITY.md)）。
 - 欢迎加入社区交流 QQ 群：`260789529`。采用 [MIT License](./LICENSE) 开源。

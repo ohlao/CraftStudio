@@ -17,7 +17,7 @@ import (
 	"github.com/margetrp-hub/image-agent-studio/apps/desktop-go/internal/gui"
 )
 
-var version = "1.0.53"
+var version = "27.1.1"
 
 const studioAuthor = "ohlao"
 
@@ -52,7 +52,7 @@ func run() int {
 			msg := fmt.Sprintf("无效的远端 Studio 地址: %v", err)
 			fmt.Fprintln(os.Stderr, msg)
 			if !*headlessCheck {
-				gui.ShowError("Image Agent Studio - 启动参数错误", msg)
+				gui.ShowError("CraftStudio - 启动参数错误", msg)
 			}
 			return 1
 		}
@@ -123,14 +123,14 @@ func run() int {
 		if _, _, err := ensureLocalEngine(); err != nil {
 			msg := fmt.Sprintf("本地工作站引擎启动失败：%v", err)
 			fmt.Fprintln(os.Stderr, msg)
-			gui.ShowError("Image Agent Studio - 引擎启动失败", msg)
+			gui.ShowError("CraftStudio - 引擎启动失败", msg)
 			return 1
 		}
 	}
 
 	if err := gui.Run(cfg, ensureLocalEngine, stopLocalEngine, version); err != nil {
 		fmt.Fprintf(os.Stderr, "desktop GUI error: %v\n", err)
-		gui.ShowError("Image Agent Studio - 桌面端错误", fmt.Sprintf("桌面端界面异常退出：\n%v", err))
+		gui.ShowError("CraftStudio - 桌面端错误", fmt.Sprintf("桌面端界面异常退出：\n%v", err))
 		return 1
 	}
 	return 0

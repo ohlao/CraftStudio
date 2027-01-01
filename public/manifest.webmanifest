@@ -1,6 +1,6 @@
 {
-  "name": "Image Agent Studio",
-  "short_name": "Studio",
+  "name": "CraftStudio",
+  "short_name": "CraftStudio",
   "description": "Self-hosted AI image and video creation workstation.",
   "start_url": "./studio.html",
   "scope": "./",

@@ -30,7 +30,7 @@ if (typeof document !== 'undefined') {
     ? storedTheme
     : (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   document.documentElement.dataset.iasTheme = initialTheme;
-  document.title = t('login.pageTitle', '登录 | Image Agent Studio');
+  document.title = t('login.pageTitle', '登录 | CraftStudio');
   const subtitle = document.querySelector('.studioLoginBrand p');
   if (subtitle) subtitle.textContent = t('login.subtitle', '独立创作工作台');
   const intro = document.querySelector('.studioLoginIntro strong');

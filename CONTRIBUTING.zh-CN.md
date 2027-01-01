@@ -1,8 +1,8 @@
-# 参与贡献 Image Agent Studio
+# 参与贡献 CraftStudio
 
 **[简体中文](./CONTRIBUTING.zh-CN.md)** · **[English](./CONTRIBUTING.md)**
 
-感谢你帮助让 **Image Agent Studio** 更易于自托管、更安全稳定，并为创作者带来更顺畅的工作流体验！
+感谢你帮助让 **CraftStudio**（原 Image Agent Studio）更易于自托管、更安全稳定，并为创作者带来更顺畅的工作流体验！
 
 ## 环境要求
 
@@ -57,7 +57,7 @@ npm run check:local
 
 ## 新手友好切入点（Good First Issues）
 
-如果你想完成首次 PR，可以从 [`good first issue`](https://github.com/margetrp-hub/image-agent-studio/labels/good%20first%20issue) 列表或以下低门槛方向入手（仅需 Node.js）：
+如果你想完成首次 PR，可以从 [`good first issue`](https://github.com/ohlao/CraftStudio/labels/good%20first%20issue) 列表或以下低门槛方向入手（仅需 Node.js）：
 
 - **提示词预设与双语文案（`src/studio/providers/presets.js`、`src/studio/i18n.js`）**：打磨中英文文案或新增高质量开箱示例（`npm run check:i18n` 自动核对中英字典 100% 对称）。
 - **服务商元数据文档（`docs/adapters/README.md`）**：补充更多 OpenAI 兼容或视频中转渠道的模型预设说明（`npm run check:providers` 自动校对契约）。

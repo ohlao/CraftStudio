@@ -181,7 +181,7 @@ export function LeftRail({
         <div className="sideBrand">
           <span className="sideBrandMark"><WandSparkles size={15} /></span>
           <span>
-            <strong>{t('rail.brand', 'Image Studio')}</strong>
+            <strong>{t('rail.brand', 'CraftStudio')}</strong>
             <em>{t('rail.brandMeta', 'Studio')}</em>
           </span>
           <Tooltip side="right" content={t('rail.collapse', '收起侧栏')}>

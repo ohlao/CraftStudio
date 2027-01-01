@@ -2,7 +2,7 @@
 
 [English](./QUICKSTART.md) | 简体中文
 
-Image Agent Studio 从 `v1.0.34` 起提供纯 Go 引擎（内置 SQLite WAL 持久化，无需外部数据库与 Node 运行时）。
+**CraftStudio**（原 Image Agent Studio）采用纯 Go 引擎（内置 SQLite WAL 持久化，无需外部数据库与 Node 运行时）。
 
 ### 2 问极简决策树
 
@@ -15,7 +15,7 @@ Image Agent Studio 从 `v1.0.34` 起提供纯 Go 引擎（内置 SQLite WAL 持�
 
 适合个人在本地电脑直接使用，无需安装 Docker、Node.js 或配置反向代理：
 
-1. 前往 [GitHub Releases](https://github.com/margetrp-hub/image-agent-studio/releases) 下载 `image-agent-studio-desktop-go-v<版本>-windows-amd64.zip`。
+1. 前往 [GitHub Releases](https://github.com/ohlao/CraftStudio/releases) 下载 `image-agent-studio-desktop-go-v<版本>-windows-amd64.zip`（发布包文件名保留 `image-agent-studio-*` 前缀以兼容既有升级脚本）。
 2. 解压后双击运行 `Image-Agent-Studio-Desktop.exe`。
 3. 在弹出的 **「创建第一张图片」** 新手向导中：
    - 点选顶部的 **7 个一键预设**（`OpenAI 官方`、`Google Gemini`、`xAI Grok`、`OpenRouter`、`NewAPI / 聚合站`、`Sub2API`、`自定义兼容接口`），系统会自动填好接口地址与默认生图模型；
@@ -38,7 +38,7 @@ docker run -d --name image-agent-studio \
   --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
   --cap-drop ALL --security-opt no-new-privileges:true \
   -p 127.0.0.1:8080:8080 -v studio-go-data:/data \
-  ghcr.io/margetrp-hub/image-agent-studio:latest
+  ghcr.io/ohlao/craftstudio:latest
 
 # 方式 B：使用源码 Compose 构建并启动（配套运维：npm run ops:self-check:quickstart / npm run ops:upgrade:quickstart）
 # 注意：修改 .env.quickstart 中的 STUDIO_PORT / STUDIO_BIND_HOST 后请务必追加 --env-file deploy/quickstart/.env.quickstart
@@ -54,7 +54,7 @@ docker run -d --name image-agent-studio-standalone `
   --cap-drop ALL --security-opt no-new-privileges:true `
   -p 127.0.0.1:8080:8080 -v studio-standalone-data:/data `
   -e STUDIO_AUTH_MODE=standalone -e STUDIO_CREDITS_ENABLED=true -e STUDIO_MASTER_KEY="$MasterKey" `
-  ghcr.io/margetrp-hub/image-agent-studio:latest
+  ghcr.io/ohlao/craftstudio:latest
 ```
 
 打开浏览器访问（若 8080 端口已被 `image-agent-studio` 占用或准备改用下方 Compose，请先执行 `docker rm -f image-agent-studio image-agent-studio-standalone`；`standalone` 模式访问 `http://localhost:8080/studio/admin.html` 初始化首个管理员；容器也内建 CLI——**Bash**：`printf '%s\n' 'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin` / **PowerShell**：`'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`；非回环跨机源会自动持久化卷内 `/data/.local-workspace-token`，可通过 `docker exec image-agent-studio cat /data/.local-workspace-token` 查看，公网/局域网暴露 `local` 模式请务必配合反向代理非回环 `Host` + `STUDIO_ALLOWED_ORIGINS` 或显式设置 `STUDIO_LOCAL_WORKSPACE_TOKEN`；默认单次请求体上限为 **120 MiB**、单张图片上限为 **32 MiB**、灵感分享单视频原始文件上限为 **88 MiB**）：
@@ -86,7 +86,7 @@ docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart
 
 ## 方式三：本地源码一键启动或 Linux 单二进制包
 
-源码运行前置依赖：**Node.js `>= 22.12.0`**（可选 **Go `1.26+`**，无 Go 时自动回退 Node 历史服务）；Linux 服务器免 Node.js 直接部署也可前往 [GitHub Releases](https://github.com/margetrp-hub/image-agent-studio/releases) 下载 `image-agent-studio-server-go-v<版本>-linux-{amd64,arm64}.tar.gz`。
+源码运行前置依赖：**Node.js `>= 22.12.0`**（可选 **Go `1.26+`**，无 Go 时自动回退 Node 历史服务）；Linux 服务器免 Node.js 直接部署也可前往 [GitHub Releases](https://github.com/ohlao/CraftStudio/releases) 下载 `image-agent-studio-server-go-v<版本>-linux-{amd64,arm64}.tar.gz`。
 
 ```bash
 npm ci

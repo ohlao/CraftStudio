@@ -27,7 +27,7 @@
 sudo apt-get update
 sudo apt-get install -y git nodejs npm
 
-sudo git clone https://github.com/margetrp-hub/image-agent-studio.git \
+sudo git clone https://github.com/ohlao/CraftStudio.git \
   /opt/image-agent-studio-repo
 
 sudo bash /opt/image-agent-studio-repo/deploy/install.sh

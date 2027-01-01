@@ -1,8 +1,8 @@
-# Contributing to Image Agent Studio
+# Contributing to CraftStudio
 
 **[English](./CONTRIBUTING.md)** · **[简体中文](./CONTRIBUTING.zh-CN.md)**
 
-Thank you for helping make **Image Agent Studio** easier to self-host, safer to run, and smoother for creators!
+Thank you for helping make **CraftStudio** (formerly Image Agent Studio) easier to self-host, safer to run, and smoother for creators!
 
 ## Prerequisites
 
@@ -61,7 +61,7 @@ npm run check:local
 
 ## Good First Issues & Starter Areas
 
-Looking for an approachable first contribution? Browse open [`good first issue`](https://github.com/margetrp-hub/image-agent-studio/labels/good%20first%20issue) tickets or pick one of these low-barrier areas (Node.js only):
+Looking for an approachable first contribution? Browse open [`good first issue`](https://github.com/ohlao/CraftStudio/labels/good%20first%20issue) tickets or pick one of these low-barrier areas (Node.js only):
 
 - **Starter prompt presets & i18n copy (`src/studio/providers/presets.js`, `src/studio/i18n.js`)**: Improve English/Chinese phrasing or add curated starter prompts (`npm run check:i18n` validates 100% key symmetry automatically).
 - **Provider adapter metadata (`docs/adapters/README.md`)**: Document or extend capability defaults for emerging OpenAI-compatible or video relays (`npm run check:providers` verifies contracts).

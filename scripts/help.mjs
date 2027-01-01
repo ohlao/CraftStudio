@@ -44,7 +44,7 @@ const sections = [
   }
 ];
 
-console.log('\nImage Agent Studio — Command Cheat Sheet\n');
+console.log('\nCraftStudio — Command Cheat Sheet\n');
 for (const section of sections) {
   console.log(`## ${section.title}`);
   for (const [cmd, desc] of section.items) {

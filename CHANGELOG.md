@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [27.1.1] - 2027-01-01
+
+### Added
+- **27-Second Workflow Demo GIF & Refreshed Screenshots**: Retook all 12 EN/ZH screenshots across Dark/Light workstation, true Infinite Canvas node-lineage view, Inspiration Gallery, 390px mobile, and Onboarding dialog, and added `docs/screenshots/demo-workflow.gif`.
+- **Beginner-First README & Positioning**: Added a 3-step quick start, 3 real-world use cases, a comparison table against ComfyUI and Open WebUI, release cadence notes, and an explicit **Deployer Responsibility** notice in `README.md`, `README.zh-CN.md`, and `SECURITY.md`.
+- **Embedded Mode Host Integration**: Added host theme token synchronization, slim embedded chrome, and automatic same-origin gateway session exchange.
+
+### Changed
+- **CraftStudio Brand Unification**: Updated user-facing UI titles, sidebar brand (`rail.brand`), HTML entrypoints (`index.html`, `studio.html`, `login.html`, `admin.html`), PWA manifest, and Go desktop window/dialog titles to **CraftStudio**, while documenting backward-compatible internal `image-agent-studio` identifiers in `docs/NAMING-LINES.md`.
+- **External Repository & Demo Entrypoints**: Migrated README badges, Releases, Discussions, GHCR image (`ghcr.io/ohlao/craftstudio:latest`), Security Advisories, Issue templates, deployment scripts, and docs to `ohlao/CraftStudio` and `https://studio.ohlao.cfd`.
+- **Calendar Versioning (`vYY.M.N`)**: Adopted SemVer-compatible Calendar Versioning starting with `v27.1.1`.
+- **UX Craft & Dependency Updates**: Landed 130-term UX craft upgrades (undoable toasts, zero-result rescue, settings appearance fixes, gesture hardening) and refreshed Node/Go/runtime dependencies.
+
+### Fixed
+- **Auth & Media Lifecycle Hardening**: Enforced same-origin parent validation before clearing session, revoked blob URLs on generation cancel, and removed unused legacy error translation barrels.
+
 ## [1.0.53] - 2026-12-09
 
 ### Fixed
@@ -423,7 +439,8 @@ Platform suppliers require administrator configuration and publication. This rel
 - Added the local development proxy `VITE_DEV_SUB2API_PROXY_TARGET` for real upstream testing.
 - Reworked image/video workspaces, template library, inspiration plaza, history records, deployment docs, acknowledgements, and asset-library protection notes.
 
-[Unreleased]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.39...HEAD
+[Unreleased]: https://github.com/ohlao/CraftStudio/compare/v27.1.1...HEAD
+[27.1.1]: https://github.com/ohlao/CraftStudio/compare/v1.0.53...v27.1.1
 [1.0.39]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.38...v1.0.39
 [1.0.38]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.37...v1.0.38
 [1.0.37]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.36...v1.0.37

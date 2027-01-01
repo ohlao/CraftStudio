@@ -134,8 +134,8 @@ for (const file of trackedFiles) {
     continue;
   }
   const lower = body.toLowerCase();
-  if (!domainLeakAllowList.has(file) && (lower.includes('catfk.com') || lower.includes('ohlao.cfd'))) {
-    brandLeaks.push(`${file}: contains legacy deployment domain (catfk.com/ohlao.cfd)`);
+  if (!domainLeakAllowList.has(file) && (lower.includes('catfk.com') || lower.includes('studio.yhoo.lol'))) {
+    brandLeaks.push(`${file}: contains legacy deployment domain (catfk.com/studio.yhoo.lol)`);
   }
   if (matchesAny(file, userFacingBrandCheckPatterns) && lower.includes('ohlaoo')) {
     brandLeaks.push(`${file}: contains legacy brand string "ohlaoo" in user-facing surface`);

@@ -1,6 +1,6 @@
 # Documentation Index / 文档索引
 
-Welcome to **Image Agent Studio** (`v1.0.34+`). Pick your path below:
+Welcome to **CraftStudio** (formerly Image Agent Studio). Pick your path below:
 
 ## Getting Started / 快速开始
 

@@ -11,8 +11,8 @@ export const dictionaries = {
       tooLong: '提示词超过 100,000 字符，请缩短后重试；原文未被截断。'
     },
     app: {
-      title: 'Image Agent Studio',
-      brand: 'Image Agent Studio',
+      title: 'CraftStudio',
+      brand: 'CraftStudio',
       back: '返回画廊'
     },
     language: {
@@ -160,7 +160,7 @@ export const dictionaries = {
       history: '历史图库',
       loginShort: '登录 / 注册',
       settings: '连接设置',
-      brand: 'Image Studio',
+      brand: 'CraftStudio',
       brandMeta: '独立工作台',
       newSession: '新建会话',
       workspaces: '工作区',
@@ -1202,7 +1202,7 @@ export const dictionaries = {
       'editorial-cover': { title: '封面大片', tone: '杂志感' }
     },
     login: {
-      pageTitle: '登录 | Image Agent Studio',
+      pageTitle: '登录 | CraftStudio',
       guestBackLink: '跳过登录，使用自有 API Key 进入工作台 →',
       subtitle: '独立创作工作台',
       introTitle: '登录你的创作工作区。',
@@ -1565,8 +1565,8 @@ export const dictionaries = {
       tooLong: 'The prompt exceeds 100,000 characters. Shorten it to continue; your text has not been truncated.'
     },
     app: {
-      title: 'Image Agent Studio',
-      brand: 'Image Agent Studio',
+      title: 'CraftStudio',
+      brand: 'CraftStudio',
       back: 'Back to gallery'
     },
     language: {
@@ -1714,7 +1714,7 @@ export const dictionaries = {
       history: 'History',
       loginShort: 'Sign in / up',
       settings: 'Connection settings',
-      brand: 'Image Studio',
+      brand: 'CraftStudio',
       brandMeta: 'Workstation',
       newSession: 'New session',
       workspaces: 'Workspace',
@@ -2756,7 +2756,7 @@ export const dictionaries = {
       'editorial-cover': { title: 'Editorial Cover', tone: 'Magazine finish' }
     },
     login: {
-      pageTitle: 'Sign in | Image Agent Studio',
+      pageTitle: 'Sign in | CraftStudio',
       guestBackLink: 'Skip sign-in and open studio with your own API key →',
       subtitle: 'Standalone Creation Workstation',
       introTitle: 'Sign in to your creation workspace.',

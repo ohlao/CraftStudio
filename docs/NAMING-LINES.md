@@ -4,21 +4,21 @@ This repository has several adjacent product and compatibility lines. Keep the n
 
 ## Product Line
 
-Canonical product name:
+Canonical external product & UI brand:
 
-- `Image Agent Studio`
+- `CraftStudio` (GitHub repository: `ohlao/CraftStudio`, GHCR image: `ghcr.io/ohlao/craftstudio`)
 
 Canonical Chinese descriptor:
 
 - `创作工作台`
 
-Use the Chinese descriptor in UI copy, app descriptions, and marketing text when a shorter local phrase reads better. Do not use it for package, repository, release artifact, systemd, Docker image, or data-path names.
+Use `CraftStudio` for user-facing UI titles, sidebar branding, desktop window titles, screenshots, README content, and community entrypoints. Use the Chinese descriptor when a shorter local phrase reads better in UI copy.
 
-Canonical package, repository, and release names:
+Backward-compatible internal package, Go module, release artifact, and deployment identifiers (intentionally retained to avoid breaking existing upgrades, imports, and systemd hosts):
 
-- `image-agent-studio`
-- `image-agent-studio-core-update-*`
-- `image-agent-studio-service-update-*`
+- npm package name: `image-agent-studio`
+- Go module paths: `github.com/margetrp-hub/image-agent-studio/apps/{server-go,desktop-go}`
+- Release archive prefixes: `image-agent-studio-desktop-go-*`, `image-agent-studio-server-go-*`, `image-agent-studio-core-update-*`, `image-agent-studio-service-update-*`, `image-agent-studio-lite-*`
 
 Canonical new deployment defaults:
 
@@ -28,7 +28,7 @@ Canonical new deployment defaults:
 - Data root: `/var/lib/image-agent-studio`
 - systemd service: `image-agent-studio-history`
 
-Use this line for new user-facing text, README content, release artifacts, Docker images, desktop package names, logs, health payloads, and default deployment examples.
+Do not mix legacy internal identifiers into user-facing UI branding without clearly labeling them as backward-compatible identifiers.
 
 ## Workstation Runtime Line
 

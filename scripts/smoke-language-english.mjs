@@ -214,7 +214,7 @@ try {
   const pseudoCjkMatches = result.pseudoText.flatMap((item) => [...item.matchAll(/[\u4e00-\u9fff]+/g)].map((match) => ({ item, text: match[0] })));
   assert(pseudoCjkMatches.length === 0, 'English mode still shows CJK text in CSS pseudo labels.', { pseudoCjkMatches, result });
   assert(result.summaryOverlaps.length === 0, 'English parameter summary labels overlap visually.', result);
-  assert(result.title === 'Image Agent Studio', 'English mode did not set the document title.', result);
+  assert(result.title === 'CraftStudio', 'English mode did not set the document title.', result);
   assert(result.body.includes('New session'), 'English mode did not render the sidebar action in English.', result);
   assert(
     result.body.includes('Generation queue') || result.body.includes('Generation panel'),

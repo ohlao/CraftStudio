@@ -7,7 +7,7 @@ if [ -f "$CONFIG_FILE" ]; then
   . "$CONFIG_FILE"
 fi
 
-REPO_URL="${REPO_URL:-https://github.com/margetrp-hub/image-agent-studio.git}"
+REPO_URL="${REPO_URL:-https://github.com/ohlao/CraftStudio.git}"
 REPO_DIR="${REPO_DIR:-/opt/image-agent-studio-repo}"
 STATIC_DIR="${STATIC_DIR:-/var/www/image-agent-studio}"
 SERVICE_DIR="${SERVICE_DIR:-/opt/image-agent-studio}"
@@ -16,7 +16,7 @@ SERVICE_NAME="${SERVICE_NAME:-image-agent-studio-history}"
 BASE_PATH="${BASE_PATH:-/studio/}"
 PUBLIC_STUDIO_URL="${PUBLIC_STUDIO_URL:-https://studio.example.com/studio/}"
 HEALTH_URL="${HEALTH_URL:-http://127.0.0.1:8787/studio-api/health}"
-RELEASE_API_URL="${RELEASE_API_URL:-https://api.github.com/repos/margetrp-hub/image-agent-studio/releases/latest}"
+RELEASE_API_URL="${RELEASE_API_URL:-https://api.github.com/repos/ohlao/CraftStudio/releases/latest}"
 UPDATE_DIR="${UPDATE_DIR:-$DATA_DIR/manual-update}"
 REQUEST_FILE="${REQUEST_FILE:-$UPDATE_DIR/request}"
 STATUS_FILE="${STATUS_FILE:-$UPDATE_DIR/status.json}"

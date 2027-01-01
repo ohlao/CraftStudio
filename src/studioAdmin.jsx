@@ -58,7 +58,7 @@ function AdminApp() {
     window.addEventListener('hashchange', navigate);
     return () => window.removeEventListener('hashchange', navigate);
   }, []);
-  useEffect(() => { document.title = `${selected.label} | Image Agent Studio`; document.querySelector('.iasAdminBody')?.scrollTo(0, 0); }, [page]);
+  useEffect(() => { document.title = `${selected.label} | CraftStudio`; document.querySelector('.iasAdminBody')?.scrollTo(0, 0); }, [page]);
 
   async function logout() {
     setLogoutBusy(true);
@@ -85,7 +85,7 @@ function AdminApp() {
 
   return <div className="iasAdminApp">
     <a className="iasSkipLink" href="#admin-content" onClick={(event) => { event.preventDefault(); document.getElementById('admin-content')?.focus(); }}>跳到主要内容</a>
-    <aside className="iasAdminSidebar"><a className="iasAdminBrand" href="./studio.html"><span className="iasAdminBrandMark"><WandSparkles size={16} /></span><span><strong>Image Agent Studio</strong><small>管理控制台</small></span></a><Navigation page={page} dirty={dirtyPages} /><div className="iasSidebarFoot"><a href="./studio.html"><ArrowLeft size={16} />返回工作台</a><span>{state.data.update.currentVersion ? `v${state.data.update.currentVersion.replace(/^v/, '')}` : 'Image Agent Studio'}</span></div></aside>
+    <aside className="iasAdminSidebar"><a className="iasAdminBrand" href="./studio.html"><span className="iasAdminBrandMark"><WandSparkles size={16} /></span><span><strong>CraftStudio</strong><small>管理控制台</small></span></a><Navigation page={page} dirty={dirtyPages} /><div className="iasSidebarFoot"><a href="./studio.html"><ArrowLeft size={16} />返回工作台</a><span>{state.data.update.currentVersion ? `v${state.data.update.currentVersion.replace(/^v/, '')}` : 'CraftStudio'}</span></div></aside>
     <div className="iasAdminWorkspace">
       <header className="iasAdminTopbar"><div className="iasAdminBreadcrumb"><IconButton className="iasMobileMenu" aria-label="打开管理导航" onClick={() => setMenuOpen(true)}><Menu size={19} /></IconButton><span>管理后台</span><ChevronRight size={14} /><strong>{selected.label}</strong></div><div className="iasAdminTopActions"><span className="iasAdminIdentity">{state.user.username || state.user.email}</span><IconButton aria-label="切换主题" title="切换主题" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>{theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}</IconButton><IconButton aria-label="退出登录" title="退出登录" disabled={logoutBusy} onClick={() => state.dirty ? setLogoutOpen(true) : logout()}><LogOut size={17} /></IconButton></div></header>
       <main className="iasAdminBody" id="admin-content" tabIndex={-1} aria-busy={state.loading}>

@@ -2,7 +2,7 @@
 
 [English](./DOCKER.md) | 简体中文
 
-Image Agent Studio 提供两种官方 Docker 部署形态，覆盖极简个人使用与网关生产接入：
+CraftStudio（原 Image Agent Studio）提供两种官方 Docker 部署形态，覆盖极简个人使用与网关生产接入：
 
 1. **单容器 Go 极简一体版（`deploy/quickstart/docker-compose.go.yml`）** —— 单非 root 容器（`studio-go-allinone`），内置纯 Go 生产服务端、已构建前端与内嵌 SQLite WAL；无需手写 Nginx 配置或外部数据库。
 2. **标准拆分网关 Compose（`docker-compose.yml`）** —— 非特权 Nginx（`nginxinc/nginx-unprivileged:1.27-alpine`，容器端口 `8080`）+ 持久化服务（`studio-history` / `image-agent-studio-history:local`，端口 `8787`）+ 可选 `gradual-go` Profile（`studio-server-go`）。
@@ -20,7 +20,7 @@ docker run -d --name image-agent-studio \
   --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
   --cap-drop ALL --security-opt no-new-privileges:true \
   -p 127.0.0.1:8080:8080 -v studio-go-data:/data \
-  ghcr.io/margetrp-hub/image-agent-studio:latest
+  ghcr.io/ohlao/craftstudio:latest
 ```
 
 **Windows PowerShell**（GHCR `standalone` 多用户积分站免编译示例；采用独立容器名 `image-agent-studio-standalone` 与数据卷 `studio-standalone-data` 避免冲突，若 `8080` 已被 `image-agent-studio` 占用请先 `docker stop image-agent-studio`）：
@@ -32,7 +32,7 @@ docker run -d --name image-agent-studio-standalone `
   --cap-drop ALL --security-opt no-new-privileges:true `
   -p 127.0.0.1:8080:8080 -v studio-standalone-data:/data `
   -e STUDIO_AUTH_MODE=standalone -e STUDIO_CREDITS_ENABLED=true -e STUDIO_MASTER_KEY="$MasterKey" `
-  ghcr.io/margetrp-hub/image-agent-studio:latest
+  ghcr.io/ohlao/craftstudio:latest
 ```
 
 - **默认访问地址**：`http://localhost:8080/studio/`（`standalone` 模式访问 `http://localhost:8080/studio/admin.html` 可直接在页面完成首次管理员创建；内置 CLI 创建命令——**Bash**：`printf '%s\n' 'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`，**PowerShell**：`'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`）。
@@ -87,7 +87,7 @@ STUDIO_GATEWAY_TYPE=sub2api
 STUDIO_GATEWAY_AUTH=api-key
 STUDIO_AUTH_MODE=gateway
 STUDIO_ALLOWED_ORIGINS=https://studio.example.com
-STUDIO_VERSION=1.0.53
+STUDIO_VERSION=27.1.1
 ```
 
 ### 反向代理子路径、Trusted Proxies 与访问宿主机网关

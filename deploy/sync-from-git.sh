@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_URL="${REPO_URL:-https://github.com/margetrp-hub/image-agent-studio.git}"
+REPO_URL="${REPO_URL:-https://github.com/ohlao/CraftStudio.git}"
 BRANCH="${BRANCH:-main}"
 REPO_DIR="${REPO_DIR:-/opt/image-agent-studio-repo}"
 SERVICE_DIR="${SERVICE_DIR:-/opt/image-agent-studio}"

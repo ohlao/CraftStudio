@@ -1,4 +1,4 @@
-# Image Agent Studio — Go 原生桌面客户端 (`apps/desktop-go`)
+# CraftStudio — Go 原生桌面客户端 (`apps/desktop-go`)
 
 基于纯 Go（`CGO_ENABLED=0`，无 Electron、无 Node 运行时依赖）构建的 Windows 原生桌面客户端，底层通过 `github.com/jchv/go-webview2` 驱动系统内置 Microsoft Edge WebView2 渲染最新前端界面，并在应用内直接嵌合完整版 Go 生产服务端 (`apps/server-go/internal/production`) 与前端静态资源 (`//go:embed all:dist`)。
 

@@ -13,7 +13,7 @@ for (const file of ['packages/theme/tokens.json', 'packages/theme/web.css', 'src
 }
 
 const tokens = JSON.parse(fs.readFileSync(path.join(root, 'packages/theme/tokens.json'), 'utf8'));
-assert.equal(tokens.displayName?.en, 'Image Agent Studio');
+assert.equal(tokens.displayName?.en, 'CraftStudio');
 assert.equal(tokens.displayName?.['zh-CN'], '创作工作台');
 assert.ok(tokens.product?.composer && tokens.product?.canvas, 'product tokens must cover core creative surfaces');
 

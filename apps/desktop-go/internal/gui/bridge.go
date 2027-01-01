@@ -375,7 +375,7 @@ func buildBridgeInitScript(cfg config.DesktopConfig, version, hostNonce string) 
       var card = el("div", "width:min(440px,92vw);background:#fff;color:#161614;border-radius:14px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,0.28);border:1px solid rgba(22,22,20,0.1);");
 
       var header = el("div", "display:flex;justify-content:space-between;align-items:center;margin-bottom:12px");
-      var title = el("strong", "font-size:15px", "Image Agent Studio 桌面运行模式");
+      var title = el("strong", "font-size:15px", "CraftStudio 桌面运行模式");
       var closeBtn = el("button", "border:0;background:transparent;font-size:18px;cursor:pointer;color:#666", "\u00d7");
       header.appendChild(title);
       header.appendChild(closeBtn);

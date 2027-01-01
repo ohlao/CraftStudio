@@ -8,7 +8,7 @@ const raw = fs.readFileSync(tokenPath, 'utf8');
 const tokens = JSON.parse(raw);
 
 assert.equal(tokens.name, 'image-agent-studio-theme');
-assert.equal(tokens.displayName?.en, 'Image Agent Studio');
+assert.equal(tokens.displayName?.en, 'CraftStudio');
 assert.equal(tokens.displayName?.['zh-CN'], '创作工作台');
 
 for (const group of ['spacing', 'radius', 'stroke', 'typography', 'motion', 'themes', 'product']) {

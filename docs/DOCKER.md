@@ -2,7 +2,7 @@
 
 English | [简体中文](./DOCKER.zh-CN.md)
 
-Image Agent Studio supports two official Docker layouts:
+CraftStudio (formerly Image Agent Studio) supports two official Docker layouts:
 
 1. **All-in-One Go Quickstart (`deploy/quickstart/docker-compose.go.yml`)** — single non-root container (`studio-go-allinone`) running the Go backend, built UI, and embedded SQLite WAL.
 2. **Split Gateway Compose (`docker-compose.yml`)** — unprivileged Nginx (`nginxinc/nginx-unprivileged:1.27-alpine`, port `8080`) + persistence service (`studio-history`, port `8787`) + optional `gradual-go` profile.
@@ -20,7 +20,7 @@ docker run -d --name image-agent-studio \
   --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
   --cap-drop ALL --security-opt no-new-privileges:true \
   -p 127.0.0.1:8080:8080 -v studio-go-data:/data \
-  ghcr.io/margetrp-hub/image-agent-studio:latest
+  ghcr.io/ohlao/craftstudio:latest
 ```
 
 **Windows PowerShell** (GHCR `standalone` multi-user example using isolated container/volume names; stop `image-agent-studio` first if `:8080` is occupied):
@@ -32,7 +32,7 @@ docker run -d --name image-agent-studio-standalone `
   --cap-drop ALL --security-opt no-new-privileges:true `
   -p 127.0.0.1:8080:8080 -v studio-standalone-data:/data `
   -e STUDIO_AUTH_MODE=standalone -e STUDIO_CREDITS_ENABLED=true -e STUDIO_MASTER_KEY="$MasterKey" `
-  ghcr.io/margetrp-hub/image-agent-studio:latest
+  ghcr.io/ohlao/craftstudio:latest
 ```
 
 - Default URL: `http://localhost:8080/studio/` (`http://localhost:8080/studio/admin.html` for first-time `standalone` admin creation; CLI creation — **Bash**: `printf '%s\n' 'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`, **PowerShell**: `'YourStrongPassword' | docker exec -i image-agent-studio-standalone studio-server -create-admin -admin-email admin@example.com -admin-username admin`).
@@ -82,7 +82,7 @@ STUDIO_GATEWAY_TYPE=sub2api
 STUDIO_GATEWAY_AUTH=api-key
 STUDIO_AUTH_MODE=gateway
 STUDIO_ALLOWED_ORIGINS=https://studio.example.com
-STUDIO_VERSION=1.0.34
+STUDIO_VERSION=27.1.1
 ```
 
 ### Reverse Proxy Subpaths & Trusted Proxies

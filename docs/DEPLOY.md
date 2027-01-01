@@ -70,7 +70,7 @@ Recommended server directories:
 Automated Git sync installation:
 
 ```bash
-sudo git clone https://github.com/margetrp-hub/image-agent-studio.git \
+sudo git clone https://github.com/ohlao/CraftStudio.git \
   /opt/image-agent-studio-repo
 
 sudo AI_GATEWAY_BASE_URL=https://gateway.example.com \

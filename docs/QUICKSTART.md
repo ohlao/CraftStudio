@@ -2,7 +2,7 @@
 
 English | [简体中文](./QUICKSTART.zh-CN.md)
 
-Starting with `v1.0.34`, **Image Agent Studio** runs on a pure-Go backend with embedded SQLite WAL persistence — no external database or Node.js runtime required for end users.
+**CraftStudio** (formerly Image Agent Studio) runs on a pure-Go backend with embedded SQLite WAL persistence — no external database or Node.js runtime required for end users.
 
 ### 2-Question Quick Picker
 
@@ -15,7 +15,7 @@ Starting with `v1.0.34`, **Image Agent Studio** runs on a pure-Go backend with e
 
 Ideal for creators running locally without Docker or terminal setup:
 
-1. Download `image-agent-studio-desktop-go-v<version>-windows-amd64.zip` from [GitHub Releases](https://github.com/margetrp-hub/image-agent-studio/releases).
+1. Download `image-agent-studio-desktop-go-v<version>-windows-amd64.zip` from [GitHub Releases](https://github.com/ohlao/CraftStudio/releases) *(archive filename retains `image-agent-studio-*` for upgrade compatibility)*.
 2. Extract and double-click `Image-Agent-Studio-Desktop.exe`.
    - **Portable mode tip**: Create a `data/` folder or an empty `portable.flag` file next to the `.exe` to keep all workspace data and WebView2 state inside the portable folder.
 3. In the **Create your first image** onboarding dialog:
@@ -41,7 +41,7 @@ docker run -d --name image-agent-studio \
   --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
   --cap-drop ALL --security-opt no-new-privileges:true \
   -p 127.0.0.1:8080:8080 -v studio-go-data:/data \
-  ghcr.io/margetrp-hub/image-agent-studio:latest
+  ghcr.io/ohlao/craftstudio:latest
 
 # Option B: Build & run locally with Docker Compose (ops helpers: npm run ops:self-check:quickstart / npm run ops:upgrade:quickstart)
 # Note: Add `--env-file deploy/quickstart/.env.quickstart` when overriding host port (`STUDIO_PORT`) or bind address (`STUDIO_BIND_HOST`)
@@ -57,7 +57,7 @@ docker run -d --name image-agent-studio-standalone `
   --cap-drop ALL --security-opt no-new-privileges:true `
   -p 127.0.0.1:8080:8080 -v studio-standalone-data:/data `
   -e STUDIO_AUTH_MODE=standalone -e STUDIO_CREDITS_ENABLED=true -e STUDIO_MASTER_KEY="$MasterKey" `
-  ghcr.io/margetrp-hub/image-agent-studio:latest
+  ghcr.io/ohlao/craftstudio:latest
 ```
 
 > If port `8080` is occupied by `image-agent-studio` (or before switching to Compose below), run `docker rm -f image-agent-studio image-agent-studio-standalone` first or map `-p 127.0.0.1:8081:8080` with matching `STUDIO_ALLOWED_ORIGINS`. Default upload limits are **120 MiB** per request body (`STUDIO_MAX_BODY_BYTES=125829120`), **32 MiB** per image (`STUDIO_MAX_IMAGE_BYTES=33554432`), and **88 MiB** raw video file for Inspiration sharing.
@@ -91,7 +91,7 @@ docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart
 
 ## Option 3: Local Developer Setup or Linux Single-Binary (`1 Command`)
 
-Prerequisites for running from source: **Node.js `>= 22.12.0`** (plus **Go `1.26+`** optional; without Go it falls back to the Node history service). For zero-dependency Linux deployment without Node.js, download `image-agent-studio-server-go-v<version>-linux-{amd64,arm64}.tar.gz` from [GitHub Releases](https://github.com/margetrp-hub/image-agent-studio/releases).
+Prerequisites for running from source: **Node.js `>= 22.12.0`** (plus **Go `1.26+`** optional; without Go it falls back to the Node history service). For zero-dependency Linux deployment without Node.js, download `image-agent-studio-server-go-v<version>-linux-{amd64,arm64}.tar.gz` from [GitHub Releases](https://github.com/ohlao/CraftStudio/releases).
 
 ```bash
 npm ci
@@ -127,7 +127,7 @@ If you already operate a Sub2API or NewAPI relay managing user accounts and bala
    docker compose up --build -d
    ```
 
-3. Open `http://localhost:8080/studio/` and sign in with your gateway API key. To deploy without building frontend assets locally, download `image-agent-studio-lite-<version>.tar.gz` from [GitHub Releases](https://github.com/margetrp-hub/image-agent-studio/releases).
+3. Open `http://localhost:8080/studio/` and sign in with your gateway API key. To deploy without building frontend assets locally, download `image-agent-studio-lite-<version>.tar.gz` from [GitHub Releases](https://github.com/ohlao/CraftStudio/releases).
 
 ---
 

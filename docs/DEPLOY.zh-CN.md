@@ -1,8 +1,8 @@
-# 部署指南（`v1.0.34`）
+# 部署指南
 
 [English](./DEPLOY.md) | 简体中文
 
-这份指南面向 **Image Agent Studio** 自托管部署。自 `v1.0.34` 起，主线运行引擎为 **纯 Go 服务端（`apps/server-go`，内置 `modernc.org/sqlite` WAL）**，无需外部数据库；同时保留 Node 历史服务兼容路径供既有网关/VPS 站点平滑升级。
+这份指南面向 **CraftStudio**（原 Image Agent Studio）自托管部署。主线运行引擎为 **纯 Go 服务端（`apps/server-go`，内置 `modernc.org/sqlite` WAL）**，无需外部数据库；同时保留 Node 历史服务兼容路径供既有网关/VPS 站点平滑升级。
 
 根据部署规模选择最合适的方式：
 
@@ -75,7 +75,7 @@ npm run build:studio
 标准 Git 同步部署：
 
 ```bash
-sudo git clone https://github.com/margetrp-hub/image-agent-studio.git \
+sudo git clone https://github.com/ohlao/CraftStudio.git \
   /opt/image-agent-studio-repo
 
 sudo AI_GATEWAY_BASE_URL=https://gateway.example.com \
