@@ -16,11 +16,9 @@
 
 .infiniteCanvas {
   background:
-    radial-gradient(circle, color-mix(in srgb, var(--studio-muted) 22%, transparent) 1px, transparent 1.5px),
-    linear-gradient(var(--studio-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--studio-grid) 1px, transparent 1px),
-    var(--studio-surface);
-  background-size: 24px 24px, 120px 120px, 120px 120px, auto;
+    radial-gradient(circle, color-mix(in srgb, var(--studio-muted) 16%, transparent) 1px, transparent 1.4px),
+    var(--studio-stage-bg, var(--studio-bg));
+  background-size: 24px 24px, auto;
   background-position: center;
 }
 
@@ -45,13 +43,12 @@
 
 .canvasLinkArrow,
 .canvasLinkArrowActive {
-  fill: color-mix(in srgb, var(--studio-primary) 84%, var(--studio-info));
+  fill: var(--studio-muted);
   stroke: none;
 }
 
 .canvasLinkArrowActive {
-  fill: color-mix(in srgb, var(--studio-primary) 70%, #16f2d4);
-  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--studio-primary) 48%, transparent));
+  fill: var(--studio-primary);
 }
 
 .canvasLinkPath,
@@ -61,84 +58,75 @@
 }
 
 .canvasLinkPath {
-  stroke: color-mix(in srgb, var(--studio-primary) 86%, var(--studio-info));
-  stroke-width: 1.8;
-  stroke-dasharray: 10 10;
-  opacity: 0.62;
-  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--studio-primary) 30%, transparent));
+  stroke: var(--studio-border-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 6;
+  opacity: 0.78;
   animation: none;
 }
 
 .canvasLinkPreview {
-  stroke: color-mix(in srgb, var(--studio-accent) 70%, var(--studio-primary));
-  stroke-width: 2;
-  stroke-dasharray: 8 9;
+  stroke: var(--studio-primary);
+  stroke-width: 1.8;
+  stroke-dasharray: 6 6;
   opacity: 0.9;
-  filter:
-    drop-shadow(0 0 6px color-mix(in srgb, var(--studio-primary) 38%, transparent))
-    drop-shadow(0 0 12px color-mix(in srgb, var(--studio-accent) 24%, transparent));
   animation: canvasLinkDash 5.8s linear infinite;
 }
 
 .canvasLinkJoint {
-  fill: var(--studio-surface-strong);
-  stroke: color-mix(in srgb, var(--studio-primary) 78%, #fff);
+  fill: var(--studio-surface-solid);
+  stroke: var(--studio-border-strong);
   stroke-width: 1.5;
-  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--studio-primary) 38%, transparent));
 }
 
 .canvasLinkLabel {
   fill: var(--studio-muted);
   paint-order: stroke;
-  stroke: color-mix(in srgb, var(--studio-surface) 78%, transparent);
+  stroke: var(--studio-stage-bg, var(--studio-bg));
   stroke-width: 4px;
   stroke-linejoin: round;
   font-size: 11px;
-  font-weight: 650;
+  font-weight: 500;
   letter-spacing: 0;
-  opacity: 0.78;
+  opacity: 0.85;
 }
 
 .canvasLinkGroup.active .canvasLinkPath {
-  stroke-width: 2.8;
-  stroke-dasharray: 11 8;
-  opacity: 1;
-  filter:
-    drop-shadow(0 0 6px color-mix(in srgb, var(--studio-primary) 48%, transparent))
-    drop-shadow(0 0 13px color-mix(in srgb, var(--studio-info) 24%, transparent));
+  stroke: var(--studio-primary);
+  stroke-width: 2;
+  stroke-dasharray: none;
+  opacity: 0.95;
   animation: none;
 }
 
 .canvasLinkGroup.direct .canvasLinkPath {
-  stroke-width: 3;
+  stroke-width: 2.2;
 }
 
 .canvasLinkGroup.active .canvasLinkJoint {
-  fill: color-mix(in srgb, var(--studio-primary) 22%, var(--studio-surface-strong));
-  stroke-width: 2;
-  filter:
-    drop-shadow(0 0 6px color-mix(in srgb, var(--studio-primary) 52%, transparent))
-    drop-shadow(0 0 14px color-mix(in srgb, var(--studio-info) 28%, transparent));
+  fill: var(--studio-surface-solid);
+  stroke: var(--studio-primary);
+  stroke-width: 1.75;
 }
 
 .canvasLinkGroup.branchRoot .canvasLinkPath,
 .canvasLinkGroup.branchDown .canvasLinkPath {
-  stroke: color-mix(in srgb, var(--studio-primary) 72%, #16f2d4);
+  stroke: var(--studio-primary);
 }
 
 .canvasLinkGroup.branchUp .canvasLinkPath,
 .canvasLinkGroup.branchIntoSelected .canvasLinkPath {
-  stroke: color-mix(in srgb, var(--studio-info) 64%, var(--studio-primary));
+  stroke: color-mix(in srgb, var(--studio-primary) 72%, var(--studio-muted));
 }
 
 .canvasLinkGroup.active .canvasLinkLabel {
-  fill: var(--studio-text);
-  opacity: 0.94;
+  fill: var(--studio-text-strong);
+  opacity: 1;
 }
 
 .canvasLinkGroup.custom .canvasLinkPath {
-  stroke: color-mix(in srgb, var(--studio-accent) 58%, var(--studio-primary));
-  stroke-dasharray: 7 8;
+  stroke: var(--studio-primary);
+  stroke-dasharray: 5 5;
 }
 
 @keyframes canvasLinkDash {
@@ -183,84 +171,71 @@
 .graphNode.lineageChild,
 .graphNode.lineageParent {
   border-color: var(--studio-border-strong);
-  box-shadow: 0 26px 60px rgba(10, 163, 156, 0.2);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
 }
 
 .graphNode.selected {
   z-index: 4;
-  border-color: color-mix(in srgb, var(--studio-primary) 70%, var(--studio-border));
-  outline: 3px solid color-mix(in srgb, var(--studio-primary) 28%, transparent);
-  outline-offset: 4px;
-  box-shadow:
-    0 0 0 7px color-mix(in srgb, var(--studio-primary) 10%, transparent),
-    0 0 34px color-mix(in srgb, var(--studio-primary) 30%, transparent),
-    0 28px 72px rgba(10, 163, 156, 0.24);
+  border-color: var(--studio-primary);
+  outline: 2px solid color-mix(in srgb, var(--studio-primary) 34%, transparent);
+  outline-offset: 2px;
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.28);
 }
 
 .graphNode.linkingSource {
-  border-color: color-mix(in srgb, var(--studio-accent) 68%, var(--studio-primary));
-  box-shadow:
-    0 0 0 7px color-mix(in srgb, var(--studio-accent) 10%, transparent),
-    0 0 30px color-mix(in srgb, var(--studio-accent) 28%, transparent),
-    0 28px 72px rgba(10, 163, 156, 0.2);
+  border-color: var(--studio-primary);
+  outline: 2px solid color-mix(in srgb, var(--studio-primary) 42%, transparent);
+  outline-offset: 2px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.26);
 }
 
 .graphNode.linkingRelated:not(.linkingSource) {
-  border-color: color-mix(in srgb, var(--studio-primary) 46%, var(--studio-border));
+  border-color: var(--studio-border-strong);
 }
 
 .graphNode.lineageChild {
   z-index: 3;
-  border-color: color-mix(in srgb, var(--studio-primary) 58%, var(--studio-border));
-  box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--studio-primary) 22%, transparent),
-    0 0 24px color-mix(in srgb, var(--studio-primary) 22%, transparent),
-    0 24px 58px rgba(10, 163, 156, 0.2);
+  border-color: var(--studio-border-strong);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.2);
 }
 
 .graphNode.lineageParent {
-  border-color: color-mix(in srgb, var(--studio-info) 48%, var(--studio-border));
-  box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--studio-info) 14%, transparent),
-    0 24px 58px rgba(2, 132, 199, 0.13);
+  border-color: var(--studio-border-strong);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.18);
 }
 
 .canvasPort {
   position: absolute;
-  top: calc(48% - 7px);
+  top: calc(48% - 6px);
   z-index: 6;
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
+  min-width: 0;
+  min-height: 0;
   padding: 0;
-  border: 2px solid color-mix(in srgb, var(--studio-primary) 72%, #fff);
+  border: 1.5px solid var(--studio-border-strong);
   border-radius: 999px;
-  background:
-    radial-gradient(circle at 50% 50%, #fff 0 2px, transparent 2.5px),
-    color-mix(in srgb, var(--studio-primary) 82%, var(--studio-surface-strong));
-  box-shadow:
-    0 0 0 4px color-mix(in srgb, var(--studio-primary) 12%, transparent),
-    0 0 18px color-mix(in srgb, var(--studio-primary) 44%, transparent);
+  background: var(--studio-surface-solid);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.24);
   cursor: crosshair;
   pointer-events: auto;
   appearance: none;
-  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+  transition: transform 150ms ease, border-color 150ms ease, background-color 150ms ease;
 }
 
 .canvasPortIn {
-  left: -8px;
+  left: -6px;
 }
 
 .canvasPortOut {
-  right: -8px;
+  right: -6px;
 }
 
 .canvasPort:hover,
 .canvasPort:focus-visible {
-  border-color: #fff;
+  border-color: var(--studio-primary);
+  background: var(--studio-primary);
   transform: scale(1.18);
-  box-shadow:
-    0 0 0 8px color-mix(in srgb, var(--studio-primary) 20%, transparent),
-    0 0 30px color-mix(in srgb, var(--studio-primary) 70%, transparent);
   outline: none;
 }
 
@@ -269,11 +244,8 @@
 .graphNode.lineageChild .canvasPort,
 .graphNode.lineageParent .canvasPort,
 .graphNode.editing .canvasPort {
-  border-color: color-mix(in srgb, var(--studio-primary) 84%, #fff);
-  box-shadow:
-    0 0 0 6px color-mix(in srgb, var(--studio-primary) 16%, transparent),
-    0 0 26px color-mix(in srgb, var(--studio-primary) 58%, transparent);
-  transform: scale(1.08);
+  border-color: var(--studio-primary);
+  transform: scale(1.06);
 }
 
 .canvasNode img,
@@ -352,15 +324,15 @@
 
 .graphNode.selected .canvasNodeLabel,
 .graphNode.lineageChild .canvasNodeLabel {
-  border-color: color-mix(in srgb, var(--studio-primary) 42%, var(--studio-border));
-  background: color-mix(in srgb, var(--studio-primary) 14%, var(--studio-surface-strong));
-  color: var(--studio-primary-strong);
-  box-shadow: 0 0 20px color-mix(in srgb, var(--studio-primary) 18%, transparent);
+  border-color: var(--studio-border-strong);
+  background: var(--studio-surface-solid);
+  color: var(--studio-text-strong);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
 }
 
 .graphNode.lineageParent .canvasNodeLabel {
-  border-color: color-mix(in srgb, var(--studio-info) 34%, var(--studio-border));
-  background: color-mix(in srgb, var(--studio-info) 10%, var(--studio-surface-strong));
+  border-color: var(--studio-border);
+  background: var(--studio-surface-solid);
 }
 
 .canvasNodeToolbar {
@@ -477,20 +449,21 @@
   right: 8px;
   bottom: 8px;
   z-index: 6;
-  width: 22px;
-  height: 22px;
-  min-height: 22px;
+  width: 18px;
+  height: 18px;
+  min-width: 0;
+  min-height: 0;
   padding: 0;
-  border: 1px solid color-mix(in srgb, var(--studio-primary) 38%, var(--studio-border));
-  border-radius: 7px;
+  border: 1px solid var(--studio-border);
+  border-radius: 5px;
   background:
-    linear-gradient(135deg, transparent 0 45%, color-mix(in srgb, var(--studio-primary) 55%, transparent) 46% 54%, transparent 55%),
-    linear-gradient(135deg, transparent 0 64%, color-mix(in srgb, var(--studio-primary) 68%, transparent) 65% 73%, transparent 74%),
-    color-mix(in srgb, var(--studio-surface-strong) 90%, transparent);
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.13);
+    linear-gradient(135deg, transparent 0 46%, var(--studio-muted) 47% 53%, transparent 54%),
+    linear-gradient(135deg, transparent 0 66%, var(--studio-muted) 67% 73%, transparent 74%),
+    color-mix(in srgb, var(--studio-surface-solid) 88%, transparent);
+  box-shadow: none;
   cursor: nwse-resize;
   opacity: 0;
-  transition: opacity 160ms ease, transform 160ms ease, border-color 160ms ease;
+  transition: opacity 150ms ease, border-color 150ms ease;
 }
 
 .graphNode:hover .canvasNodeResize,
@@ -841,7 +814,7 @@
 .graphNode.virtualized.selected,
 .graphNode.virtualized.lineageChild,
 .graphNode.virtualized.lineageParent {
-  box-shadow: 0 16px 34px rgba(10, 163, 156, 0.12);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
 }
 
 .canvasNodePlaceholder {
@@ -1053,13 +1026,13 @@ html[lang="en"] .bottomComposerToggle.isClosed::before {
   width: auto;
   height: 40px;
   padding: 0 14px;
-  border-radius: 999px;
-  color: #fff;
-  box-shadow: 0 12px 26px rgba(10, 163, 156, 0.24);
+  border-radius: var(--studio-radius-control, 8px);
+  color: var(--studio-on-primary, #fff);
+  box-shadow: var(--studio-shadow-soft);
 }
 
 .creationDesk .bottomComposerBar .composerPrimaryAction svg {
-  color: #fff;
+  color: inherit;
 }
 
 .creationDesk.composerOpen .bottomComposerToggle {

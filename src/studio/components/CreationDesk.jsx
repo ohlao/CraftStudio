@@ -339,6 +339,26 @@ export function CreationDesk({ sessionState, libraryState, providerState, onboar
     current.focusCanvasOnNodes(current.canvasNodes, current.selectedCanvasNodeId);
   }, [focusSignal]);
 
+  const prevWorkflowCanvasActiveRef = useRef(workflowCanvasActive);
+  useEffect(() => {
+    const wasActive = prevWorkflowCanvasActiveRef.current;
+    prevWorkflowCanvasActiveRef.current = workflowCanvasActive;
+    if (wasActive || !workflowCanvasActive) return undefined;
+    const nodes = canvasNodesRef.current;
+    if (!Array.isArray(nodes) || !nodes.length) return undefined;
+    if (canvasView.x !== 0 || canvasView.y !== 0 || canvasView.zoom !== 1) return undefined;
+    let innerFrame = 0;
+    const outerFrame = window.requestAnimationFrame(() => {
+      innerFrame = window.requestAnimationFrame(() => {
+        frameCanvasNodes(canvasNodesRef.current);
+      });
+    });
+    return () => {
+      window.cancelAnimationFrame(outerFrame);
+      if (innerFrame) window.cancelAnimationFrame(innerFrame);
+    };
+  }, [workflowCanvasActive]);
+
   useEffect(() => () => {
     generationRef.current.controller?.abort();
     for (const context of generationContextsRef.current.values()) {

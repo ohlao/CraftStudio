@@ -281,17 +281,36 @@ export function useDeskSnapshotHelpers({
   function frameCanvasNodes(nodes = canvasNodes) {
     const canvas = workPreviewRef.current;
     const rect = canvas?.getBoundingClientRect();
-    const composer = canvas?.closest('.creationDesk')?.querySelector('.bottomComposerBar')?.getBoundingClientRect();
+    const desk = canvas?.closest('.creationDesk');
+    const composer = desk?.querySelector('.bottomComposerBar')?.getBoundingClientRect();
+    const rightPanel = desk?.querySelector('.referenceSidePanel.isOpen')?.getBoundingClientRect();
+    const topBar = desk?.querySelector('.workbenchTopControls')?.getBoundingClientRect();
+    const autoTuneDock = desk?.querySelector('.canvasAutoTuneDock')?.getBoundingClientRect();
     const width = rect?.width || canvasViewport.width;
     const height = rect?.height || canvasViewport.height;
     const toolbar = canvas?.querySelector('.canvasViewToolbar')?.getBoundingClientRect();
-    const topInset = rect && toolbar ? Math.max(0, toolbar.bottom - rect.top + 8) : 0;
-    const bottom = rect && composer && composer.top > rect.top && composer.top < rect.bottom
-      ? Math.max(1, composer.top - rect.top - 16)
+    const topEdge = Math.max(toolbar?.bottom || 0, topBar?.bottom || 0, autoTuneDock?.bottom || 0);
+    const topInset = rect && topEdge > rect.top ? Math.max(0, topEdge - rect.top + 16) : 56;
+    const rightInset = rect && rightPanel && rightPanel.left < rect.right
+      ? Math.max(0, rect.right - rightPanel.left + 12)
+      : 0;
+    const availableWidth = Math.max(200, width - rightInset);
+    const hasMeasuredComposer = Boolean(rect && composer && composer.height > 20 && composer.top > rect.top && composer.top < rect.bottom);
+    const composerFallbackBottom = rect && desk?.classList.contains('composerOpen') && !desk?.classList.contains('composerFolded')
+      ? Math.max(120, height - 276)
       : height;
-    const availableHeight = Math.max(1, bottom - topInset);
-    const next = canvasFitViewForNodes(nodes, { width, height: availableHeight }, 40);
-    setCanvasView({ ...next, y: next.y + topInset + (availableHeight - height) / 2 });
+    const bottom = hasMeasuredComposer
+      ? Math.max(120, composer.top - rect.top - 24)
+      : composerFallbackBottom;
+    const availableHeight = Math.max(120, bottom - topInset);
+    const next = canvasFitViewForNodes(nodes, { width: availableWidth, height: availableHeight }, 44);
+    const clampedZoom = Math.min(1, next.zoom);
+    const scaleRatio = next.zoom > 0 ? clampedZoom / next.zoom : 1;
+    setCanvasView({
+      x: next.x * scaleRatio - rightInset / 2,
+      y: next.y * scaleRatio + topInset + (availableHeight - height) / 2,
+      zoom: clampedZoom
+    });
   }
 
   function appendCanvasNodes(urls, { kind = 'image', parentId = '', promptText = '', title = t('statusMessages.resultTitle', '生成结果'), downloadMeta, replaceBatchId = '', persistedUrls = [], workflow = null } = {}) {

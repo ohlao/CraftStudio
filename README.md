@@ -17,13 +17,16 @@ Most AI image tools force a trade-off: node-graph tools like ComfyUI require loc
 ![CraftStudio 30-Second Workflow Demo](docs/screenshots/demo-workflow.gif)
 
 <details>
-<summary>High-resolution screenshots: Dark/Light workstation, Infinite Canvas, Inspiration Gallery &amp; 390px Mobile (click to expand)</summary>
+<summary>High-resolution screenshots: Ink Dark / Ink Light / Paper Washi, Infinite Canvas, Inspiration Gallery &amp; 390px Mobile (click to expand)</summary>
 
 <p align="center">
-  <img src="docs/screenshots/workstation-en.png" alt="CraftStudio Dark Workspace (EN)" width="100%" />
+  <img src="docs/screenshots/workstation-en.png" alt="CraftStudio Ink Dark Workspace (EN)" width="100%" />
 </p>
 <p align="center">
-  <img src="docs/screenshots/workstation-light-en.png" alt="CraftStudio Light Workspace (EN)" width="100%" />
+  <img src="docs/screenshots/workstation-paper-en.png" alt="CraftStudio Paper Warm Washi &amp; Vermilion Workspace (EN)" width="100%" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/workstation-light-en.png" alt="CraftStudio Ink Light Workspace (EN)" width="100%" />
 </p>
 <p align="center">
   <img src="docs/screenshots/canvas-workflow-en.png" alt="CraftStudio Infinite Canvas Lineage &amp; Branching Workflow (EN)" width="100%" />
@@ -32,7 +35,7 @@ Most AI image tools force a trade-off: node-graph tools like ComfyUI require loc
   <img src="docs/screenshots/gallery-en.png" alt="CraftStudio Inspiration Gallery &amp; Curated Prompt Presets (EN)" width="100%" />
 </p>
 <p align="center">
-  <img src="docs/screenshots/mobile-en.png" alt="CraftStudio 390px Mobile Canvas Workflow (EN)" width="390" />
+  <img src="docs/screenshots/mobile-en.png" alt="CraftStudio 390px Mobile Workspace (EN)" width="390" />
 </p>
 
 </details>
@@ -163,7 +166,7 @@ docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart
 
 - **1-Minute Onboarding**: 7 one-click provider presets (**Official OpenAI**, **Google Gemini**, **xAI Grok**, **OpenRouter**, **NewAPI**, **Sub2API**, **Custom OpenAI**), smart URL normalization (auto-fixes pasted `/v1/images/generations` or missing `https://`), live connection test, and tab-scoped `sessionStorage` secret safety.
 - **Protocol-Aware Multi-Model Routing**: Text-to-image (`/v1/images/generations`), reference & Mask inpainting (`/v1/images/edits`), async video polling (`xai-compatible` / `video-compatible`), prompt optimization & reverse-prompting (`/v1/chat/completions`), explicit `/v1/responses` support, and native **Google Gemini** `/v1beta` image dispatch.
-- **Creative Workspace**: Single-shot flow with AI Auto-Tune critique loop + Infinite Canvas branching with parent/child lineage, A/B slider `CompareOverlay`, `Ctrl/Cmd + K` Command Palette, 5 appearance languages & light/dark themes, PNG `tEXt` metadata embedding, client-side ZIP batch export, full **English / 简体中文** UI, and secret-free **Read-Only Agent Bridge** ([docs/AGENT-BRIDGE.md](./docs/AGENT-BRIDGE.md)).
+- **Creative Workspace**: Single-shot darkroom stage with bottom filmstrip switcher and AI Auto-Tune critique loop + Infinite Canvas branching with automatic viewport framing and parent/child lineage, A/B slider `CompareOverlay`, `Ctrl/Cmd + K` Command Palette, **CraftUI (`@ai-design-system/tokens`) Ink Monochrome & Paper Warm Washi** appearance languages, PNG `tEXt` metadata embedding, client-side ZIP batch export, full **English / 简体中文** UI, and secret-free **Read-Only Agent Bridge** ([docs/AGENT-BRIDGE.md](./docs/AGENT-BRIDGE.md)).
 - **Pure-Go Security & Durability (`apps/server-go`)**: Single `CGO_ENABLED=0` binary + embedded `modernc.org/sqlite` (WAL), outbound SSRF guard (`netguard` IPv4/IPv6 + CGNAT/metadata blocking, DNS pinning, redirect refusal), `TrustedProxies` IP rate limiting, recursive secret redaction, SVG CSP sandbox, and `0700`/`0600` atomic writes.
 - **Pure-Go Windows Desktop (`apps/desktop-go`)**: Embedded UI (`//go:embed all:dist`) in Edge WebView2 (`go-webview2`), portable mode (`portable.flag` or adjacent `data/`), loopback port probing (`18787..18799`), and `Ctrl + Shift + D` local/remote server switching.
 

@@ -20,6 +20,23 @@ function ResultMediaImage({ src, alt }) {
     }
   }, [src]);
 
+  useEffect(() => {
+    const img = imgRef.current;
+    if (!img) return undefined;
+    let active = true;
+    const markReady = () => {
+      if (active) setLoaded(true);
+    };
+    if (img.complete && img.naturalWidth > 0) {
+      markReady();
+      return () => { active = false; };
+    }
+    if (typeof img.decode === 'function') {
+      img.decode().then(markReady).catch(() => {});
+    }
+    return () => { active = false; };
+  }, [src]);
+
   return (
     <img
       ref={imgRef}
@@ -99,12 +116,12 @@ export const ResultGrid = memo(function ResultGrid({
   stageContext = null,
   t = (key, fallback) => fallback || key
 }) {
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(() => (carousel ? Math.max(0, urls.length - 1) : 0));
   const pendingSkeletons = Math.max(0, Math.min(4, Number(generatingCount || 0)));
 
   useEffect(() => {
     if (carousel) setActiveIndex(Math.max(0, urls.length - 1));
-  }, [carousel, urls]);
+  }, [carousel, urls.length]);
 
   if (!urls.length && !pendingSkeletons) {
     return <EmptyStageShowcase isVideo={false} stageContext={stageContext} t={t} />;
@@ -266,6 +283,20 @@ export const ResultGrid = memo(function ResultGrid({
           <div className="resultCarouselPosition" aria-live="polite">
             <span>{currentIndex + 1} / {urls.length}</span>
             {currentIndex === urls.length - 1 ? <em>{t('canvas.latestResult', '最新')}</em> : null}
+          </div>
+          <div className="resultCarouselFilmstrip" role="tablist" aria-label={t('composer.resultCount', '共 {count} 张', { count: urls.length })}>
+            {urls.map((thumbUrl, thumbIndex) => (
+              <button
+                key={`${thumbUrl}-${thumbIndex}`}
+                type="button"
+                role="tab"
+                aria-selected={thumbIndex === currentIndex}
+                aria-label={`${t('lightbox.imageAlt', '生成结果')} ${thumbIndex + 1}`}
+                className={`resultFilmstripThumb${thumbIndex === currentIndex ? ' isActive' : ''}`}
+                style={{ backgroundImage: `url("${String(thumbUrl || '').replace(/["\\]/g, '\\$&')}")` }}
+                onClick={() => setActiveIndex(thumbIndex)}
+              />
+            ))}
           </div>
         </>
       ) : null}

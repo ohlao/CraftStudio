@@ -17,13 +17,16 @@
 ![CraftStudio 30 秒完整工作流演示](docs/screenshots/demo-workflow.gif)
 
 <details>
-<summary>高清实景截图：暗色 / 亮色工作台、无限画布、灵感广场与 390px 移动端（点击展开）</summary>
+<summary>高清实景截图：Ink 墨界暗/亮、Paper 素构纸墨、无限画布、灵感广场与 390px 移动端（点击展开）</summary>
 
 <p align="center">
-  <img src="docs/screenshots/workstation-zh.png" alt="CraftStudio 暗色主题工作台（中文）" width="100%" />
+  <img src="docs/screenshots/workstation-zh.png" alt="CraftStudio Ink 墨界暗色工作台（中文）" width="100%" />
 </p>
 <p align="center">
-  <img src="docs/screenshots/workstation-light-zh.png" alt="CraftStudio 亮色主题工作台（中文）" width="100%" />
+  <img src="docs/screenshots/workstation-paper-zh.png" alt="CraftStudio Paper 素构纸墨工作台（中文）" width="100%" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/workstation-light-zh.png" alt="CraftStudio Ink 极简纯白工作台（中文）" width="100%" />
 </p>
 <p align="center">
   <img src="docs/screenshots/canvas-workflow-zh.png" alt="CraftStudio 无限画布分支派生工作流（中文）" width="100%" />
@@ -32,7 +35,7 @@
   <img src="docs/screenshots/gallery-zh.png" alt="CraftStudio 灵感广场与预设筛选（中文）" width="100%" />
 </p>
 <p align="center">
-  <img src="docs/screenshots/mobile-zh.png" alt="CraftStudio 390px 移动端画布工作流（中文）" width="390" />
+  <img src="docs/screenshots/mobile-zh.png" alt="CraftStudio 390px 移动端工作台（中文）" width="390" />
 </p>
 
 </details>
@@ -163,7 +166,7 @@ docker compose --env-file deploy/quickstart/.env.quickstart -f deploy/quickstart
 
 - **1 分钟新手向导**：内置 7 大服务商一键预设（**OpenAI 官方**、**Google Gemini**、**xAI Grok**、**OpenRouter**、**NewAPI**、**Sub2API**、**自定义兼容接口**）、URL 智能纠偏（自动整理多贴的 `/v1/images/generations` 或漏掉的 `https://`）、实时连通测试与 `sessionStorage` 标签页级密钥隔离。
 - **多协议智能路由**：文生图（`/v1/images/generations`）、参考图与 Mask 局部重绘（`/v1/images/edits`）、异步视频轮询（`xai-compatible` / `video-compatible`）、提示词优化与以图反推（`/v1/chat/completions`）、显式 `/v1/responses` 兼容以及 Google Gemini 原生 `/v1beta` 生图分发。
-- **专业创作工作链**：单图精修（含 AI 自动审片调优闭环）+ 无限画布父子派生连线、A/B 滑块对比（`CompareOverlay`）、`Ctrl/Cmd + K` 命令面板、5 套外观语言与深浅模式、PNG `tEXt` 元数据读写、纯前端批量 ZIP 导出、完整 **简体中文 / English** 双语切换与无密钥泄露风险的 **只读 Agent Bridge**（[docs/AGENT-BRIDGE.md](./docs/AGENT-BRIDGE.md)）。
+- **专业创作工作链**：无外框暗房舞台与底部胶片条切换（含 AI 自动审片调优闭环）+ 无限画布自动居中取景与父子派生连线、A/B 滑块对比（`CompareOverlay`）、`Ctrl/Cmd + K` 命令面板、内置 **CraftUI（`@ai-design-system/tokens`）Ink 墨界深空与 Paper 素构纸墨** 外观语言、PNG `tEXt` 元数据读写、纯前端批量 ZIP 导出、完整 **简体中文 / English** 双语切换与无密钥泄露风险的 **只读 Agent Bridge**（[docs/AGENT-BRIDGE.md](./docs/AGENT-BRIDGE.md)）。
 - **纯 Go 安全与持久化底座（`apps/server-go`）**：`CGO_ENABLED=0` 单二进制 + 纯 Go `modernc.org/sqlite` WAL，默认开启全栈出站 SSRF 防护（`netguard` 拦截私网/IPv4-mapped IPv6/CGNAT/云元数据 + DNS Pinning + 禁止重定向）、`TrustedProxies` 限流、响应脱敏、SVG CSP 沙盒与 `0700/0600` 原子落盘。
 - **纯 Go Windows 桌面端（`apps/desktop-go`）**：`//go:embed all:dist` 内嵌前端 + Edge WebView2（`go-webview2`）渲染，支持 `portable.flag` / 同级 `data/` 绿色便携模式、稳定端口探测（`18787..18799`）与 `Ctrl + Shift + D` 本地/远端一键切换。
 

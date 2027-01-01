@@ -200,25 +200,20 @@
 }
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .composerGenerateAction:not(:disabled) {
-  border-color: color-mix(in srgb, var(--studio-primary) 50%, var(--studio-border)) !important;
-  background:
-    linear-gradient(135deg, var(--studio-primary), color-mix(in srgb, var(--studio-primary) 74%, #0f766e)) !important;
-  color: #fff !important;
+  border-color: transparent;
+  background: var(--studio-cta-bg);
+  color: var(--studio-on-primary);
 }
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .composerAssistantAction:not(:disabled) {
-  background: color-mix(in srgb, var(--studio-surface-strong) 88%, transparent) !important;
-  color: var(--studio-text-strong) !important;
+  background: var(--studio-surface-soft);
+  color: var(--studio-text-strong);
 }
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .composerGenerateAction:not(:disabled):hover,
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .composerAssistantAction:not(:disabled):hover {
-  transform: translateY(-1px) !important;
-  border-color: color-mix(in srgb, var(--studio-primary) 56%, var(--studio-border)) !important;
-  box-shadow:
-    0 14px 30px rgba(15, 23, 42, 0.12),
-    0 0 0 3px color-mix(in srgb, var(--studio-primary) 9%, transparent),
-    0 1px 0 color-mix(in srgb, #fff 70%, transparent) inset !important;
+  border-color: var(--studio-border-strong);
+  box-shadow: var(--studio-shadow-soft);
 }
 
 .studioLayout .creationDesk.composerOpen:not(.composerFolded) .composerGenerateAction:not(:disabled):active,

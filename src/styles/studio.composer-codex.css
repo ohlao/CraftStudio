@@ -447,13 +447,10 @@
 }
 
 .studioLayout .creationDesk.composerOpen .bottomComposerBar.codexComposerPanel .composerGenerateAction {
-  border: 1px solid color-mix(in srgb, var(--studio-primary) 82%, transparent);
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--studio-primary) 94%, #fff), color-mix(in srgb, var(--studio-primary) 88%, #075e5a));
-  color: #fff;
-  box-shadow:
-    0 10px 24px color-mix(in srgb, var(--studio-primary) 26%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  border: 1px solid transparent;
+  background: var(--studio-cta-bg);
+  color: var(--studio-on-primary);
+  box-shadow: none;
 }
 
 .studioLayout .creationDesk.composerOpen .bottomComposerBar.codexComposerPanel .composerAssistantAction {
@@ -987,9 +984,7 @@
   border-color: transparent;
   background: var(--studio-cta-bg);
   color: var(--studio-on-primary);
-  box-shadow:
-    0 12px 26px color-mix(in srgb, var(--studio-primary) 28%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  box-shadow: none;
 }
 
 :root[data-theme="dark"] .studioLayout .creationDesk.composerOpen .bottomComposerBar.codexComposerPanel .composerAssistantAction {

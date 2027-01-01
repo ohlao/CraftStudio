@@ -1270,9 +1270,9 @@
 }
 
 .sideUploadDrop {
-  min-height: 118px;
+  min-height: 68px;
   margin: 0;
-  border-radius: 16px;
+  border-radius: var(--studio-radius-card, 8px);
   background:
     radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--studio-primary) 12%, transparent), transparent 58%),
     color-mix(in srgb, var(--studio-surface-soft) 72%, transparent);
@@ -2746,11 +2746,10 @@
   min-width: 240px;
   display: block;
   padding: 12px 17px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, var(--studio-primary), color-mix(in srgb, var(--studio-primary) 78%, #047e77));
-  box-shadow:
-    0 18px 36px color-mix(in srgb, var(--studio-primary) 24%, transparent),
-    0 1px 0 color-mix(in srgb, #fff 30%, transparent) inset;
+  border-radius: var(--studio-radius-card, 10px);
+  background: var(--studio-cta-bg);
+  color: var(--studio-on-primary);
+  box-shadow: var(--studio-shadow-soft);
 }
 
 .creationDesk.composerOpen .bottomComposerBar .composerMessage.user p {

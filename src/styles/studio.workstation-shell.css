@@ -174,7 +174,8 @@
 }
 
 .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideBody:not(.hasReferenceItems) {
-  grid-template-rows: minmax(0, 1fr);
+  grid-template-rows: auto;
+  align-content: start;
 }
 
 .studioLayout .creationDesk .referenceSidePanel.isOpen .referenceSideBody.hasReferenceItems .sideReferenceThumbs,
@@ -437,15 +438,19 @@
 }
 
 .studioLayout .creationDesk .bottomComposerBar.codexComposerPanel .composerGenerateAction {
-  background: linear-gradient(135deg, var(--studio-primary), var(--studio-accent));
-  color: #fff;
-  border-color: color-mix(in srgb, var(--studio-primary) 72%, transparent);
+  background: var(--studio-cta-bg);
+  color: var(--studio-on-primary);
+  border-color: transparent;
+}
+
+.studioLayout .creationDesk .bottomComposerBar.codexComposerPanel .composerGenerateAction svg {
+  color: inherit;
 }
 
 .studioLayout .creationDesk .bottomComposerBar.codexComposerPanel .composerAssistantAction {
-  background: color-mix(in srgb, var(--studio-surface-strong) 88%, transparent);
+  background: var(--studio-surface-soft);
   color: var(--studio-text-strong);
-  border-color: color-mix(in srgb, var(--studio-border) 80%, transparent);
+  border-color: var(--studio-border);
 }
 
 .studioLayout .creationDesk .bottomComposerBar.codexComposerPanel .composerGenerateAction:hover:not(:disabled),
@@ -843,8 +848,9 @@
 }
 
 .studioLayout .creationDesk .bottomComposerBar.codexComposerPanel .composerGenerateAction {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--studio-primary) 98%, #fff), color-mix(in srgb, var(--studio-primary) 88%, #065f5b));
-  box-shadow: 0 12px 24px color-mix(in srgb, var(--studio-primary) 22%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+  background: var(--studio-cta-bg);
+  color: var(--studio-on-primary);
+  box-shadow: none;
 }
 
 .studioLayout .creationDesk .bottomComposerBar.codexComposerPanel .composerGenerateAction:hover:not(:disabled),

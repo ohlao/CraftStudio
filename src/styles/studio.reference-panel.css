@@ -1166,139 +1166,25 @@
   padding: 14px;
 }
 
-.studioLayout .creationDesk .contextSidePanel .rightContextStack {
-  min-height: 0;
-  display: grid;
-  grid-template-rows: minmax(180px, 0.92fr) minmax(240px, 1.08fr);
-  gap: 10px;
-  overflow: hidden;
-}
-
-.studioLayout .creationDesk .rightContextSection {
-  min-height: 0;
-  display: grid;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 46%, transparent);
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--studio-surface-strong) 54%, transparent);
-}
-
-.studioLayout .creationDesk .rightContextSection.isActive {
-  grid-template-rows: auto minmax(0, 1fr);
-}
-
-.studioLayout .creationDesk .rightContextSectionHead {
-  height: 46px;
-  min-height: 46px;
-  padding: 0 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  border: 0;
-  background: transparent;
-  color: var(--studio-text-strong);
-}
-
-.studioLayout .creationDesk .rightContextSectionHead span {
-  min-width: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  overflow: hidden;
-  font-size: 12px;
-  font-weight: 900;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.studioLayout .creationDesk .rightContextSectionHead em {
-  max-width: 116px;
-  overflow: hidden;
-  color: var(--studio-muted);
-  font-size: 11px;
-  font-style: normal;
-  font-weight: 850;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
+.studioLayout .creationDesk .contextSidePanel .rightContextStack { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 0; overflow: hidden; }
+.studioLayout .creationDesk .contextSidePanel .rightContextStack:has(.hasReferenceItems) { grid-template-rows: minmax(180px, 0.95fr) minmax(200px, 1.05fr); }
+.studioLayout .creationDesk .rightContextSection { min-height: 0; display: grid; overflow: hidden; border: 0; border-bottom: 1px solid var(--studio-border); border-radius: 0; background: transparent; }
+.studioLayout .creationDesk .rightContextSection:last-child { border-bottom: 0; }
+.studioLayout .creationDesk .rightContextSection.isActive { grid-template-rows: auto minmax(0, 1fr); }
+.studioLayout .creationDesk .rightContextSectionHead { height: 40px; min-height: 40px; padding: 0 2px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 0; background: transparent; color: var(--studio-text-strong); }
+.studioLayout .creationDesk .rightContextSectionHead span { min-width: 0; display: inline-flex; align-items: center; gap: 7px; overflow: hidden; font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.studioLayout .creationDesk .rightContextSectionHead em { max-width: 116px; overflow: hidden; color: var(--studio-muted); font-size: 11px; font-style: normal; font-weight: 500; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
 .studioLayout .creationDesk .contextSidePanel .referenceSideBody,
-.studioLayout .creationDesk .contextSidePanel .referenceSideBody.hasReferenceItems {
-  padding: 0 10px 10px;
-}
-
-.studioLayout .creationDesk .contextSidePanel .rightPromptBody {
-  min-height: 0;
-  padding: 0 10px 10px;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: 10px;
-  overflow: hidden;
-}
-
-.studioLayout .creationDesk .contextSidePanel .promptContextSection {
-  border-color: color-mix(in srgb, var(--studio-primary) 24%, var(--studio-border));
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--studio-primary) 4%, var(--studio-surface-strong)), color-mix(in srgb, var(--studio-surface-strong) 62%, transparent));
-}
-
-.studioLayout .creationDesk .contextSidePanel .rightPromptActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
-.studioLayout .creationDesk .contextSidePanel .rightPromptActions button {
-  min-height: 30px;
-  padding: 0 10px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 56%, transparent);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--studio-surface-strong) 72%, transparent);
-  color: var(--studio-text-strong);
-  font-size: 11px;
-  font-weight: 850;
-}
-
-.studioLayout .creationDesk .contextSidePanel .rightPromptActions button.primary {
-  border-color: color-mix(in srgb, var(--studio-primary) 48%, var(--studio-border));
-  background: color-mix(in srgb, var(--studio-primary) 13%, var(--studio-surface-strong));
-  color: var(--studio-primary);
-}
-
-.studioLayout .creationDesk .contextSidePanel .promptSectionList {
-  min-height: 0;
-  padding: 0 4px 4px 0;
-  display: grid;
-  align-content: start;
-  gap: 8px;
-  overflow-x: hidden;
-  overflow-y: auto;
-}
-
-.studioLayout .creationDesk .contextSidePanel .promptSection {
-  padding: 9px 10px;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 42%, transparent);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--studio-surface-soft) 62%, transparent);
-}
-
-.studioLayout .creationDesk .contextSidePanel .promptSection span {
-  color: var(--studio-primary);
-  font-size: 10.5px;
-  font-weight: 950;
-}
-
-.studioLayout .creationDesk .contextSidePanel .promptSection p {
-  margin-top: 5px;
-  color: var(--studio-text);
-  font-size: 12px;
-  line-height: 1.58;
-  white-space: pre-wrap;
-}
+.studioLayout .creationDesk .contextSidePanel .referenceSideBody.hasReferenceItems { padding: 0 0 12px; }
+.studioLayout .creationDesk .contextSidePanel .rightPromptBody { min-height: 0; padding: 0 0 8px; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; overflow: hidden; }
+.studioLayout .creationDesk .contextSidePanel .promptContextSection { border-color: var(--studio-border); background: transparent; }
+.studioLayout .creationDesk .contextSidePanel .rightPromptActions { display: flex; flex-wrap: wrap; gap: 6px; }
+.studioLayout .creationDesk .contextSidePanel .rightPromptActions button { min-height: 28px; padding: 0 10px; display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--studio-border); border-radius: var(--studio-radius-control, 8px); background: var(--studio-surface-soft); color: var(--studio-text-strong); font-size: 11.5px; font-weight: 500; }
+.studioLayout .creationDesk .contextSidePanel .rightPromptActions button.primary { border-color: transparent; background: var(--studio-cta-bg); color: var(--studio-on-primary); font-weight: 600; }
+.studioLayout .creationDesk .contextSidePanel .promptSectionList { min-height: 0; padding: 0 2px 4px 0; display: grid; align-content: start; gap: 8px; overflow-x: hidden; overflow-y: auto; }
+.studioLayout .creationDesk .contextSidePanel .promptSection { padding: 10px 12px; border: 1px solid var(--studio-border); border-radius: var(--studio-radius-field, 8px); background: var(--studio-surface-soft); }
+.studioLayout .creationDesk .contextSidePanel .promptSection span { color: var(--studio-muted); font-size: 11px; font-weight: 500; }
+.studioLayout .creationDesk .contextSidePanel .promptSection p { margin-top: 5px; color: var(--studio-text-strong); font-size: 12.5px; line-height: 1.6; white-space: pre-wrap; }
 
 .studioLayout .creationDesk .contextSidePanel .rightPromptEmpty {
   min-height: 148px;

@@ -1090,13 +1090,10 @@
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerGenerateAction {
-  border-color: color-mix(in srgb, var(--studio-primary) 54%, transparent);
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--studio-primary) 96%, #fff 4%), color-mix(in srgb, var(--studio-primary) 84%, #000 8%));
-  color: #fff;
-  box-shadow:
-    0 14px 30px color-mix(in srgb, var(--studio-primary) 26%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  border-color: transparent;
+  background: var(--studio-cta-bg);
+  color: var(--studio-on-primary);
+  box-shadow: none;
 }
 
 .creationDesk.composerOpen:not(.composerFolded) .bottomComposerBar.isExpandedComposer .composerAssistantAction {

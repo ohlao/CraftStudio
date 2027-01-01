@@ -7,22 +7,11 @@
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   gap: 18px;
   overflow: hidden;
-  background:
-    radial-gradient(circle, color-mix(in srgb, var(--studio-muted) 20%, transparent) 1px, transparent 1.5px),
-    linear-gradient(var(--studio-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--studio-grid) 1px, transparent 1px),
-    var(--studio-surface);
-  background-size: 24px 24px, 120px 120px, 120px 120px, auto;
+  background: var(--studio-stage-bg, var(--studio-bg));
 }
 
 .galleryWorkspacePanel::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 32% 16%, color-mix(in srgb, var(--studio-primary) 10%, transparent), transparent 34%),
-    linear-gradient(180deg, color-mix(in srgb, var(--studio-surface-strong) 62%, transparent), transparent 42%);
+  content: none;
 }
 
 .galleryWorkspacePanel > * {
@@ -168,8 +157,7 @@
 .historyGalleryGrid .historyTile:hover,
 .historyGalleryGrid .historyTile.selected {
   border-color: var(--studio-border-strong);
-  box-shadow: var(--studio-shadow);
-  transform: translateY(-2px);
+  box-shadow: var(--studio-shadow-soft);
 }
 
 .inspirationCanvasGrid .categoryThumbs,
@@ -262,7 +250,7 @@
 .galleryLicenseLine span,
 .galleryLicenseLine strong {
   color: var(--studio-text-strong);
-  font-weight: 950;
+  font-weight: 600;
 }
 
 .galleryLicenseLine p {
@@ -273,9 +261,10 @@
 }
 
 .galleryLicenseLine a {
-  color: var(--studio-primary);
-  font-weight: 950;
-  text-decoration: none;
+  color: var(--studio-text-strong);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 }
 

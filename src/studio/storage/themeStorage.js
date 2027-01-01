@@ -4,14 +4,14 @@ const ADMIN_THEME_KEY = 'image-agent-studio:theme:v1';
 const LEGACY_THEME_KEY = 'ohlaoo-studio:theme:v1';
 const APPEARANCE_KEY = 'image-sub2api-studio:appearance:v1';
 
-export const VALID_DESIGNS = ['ios', 'glass', 'material', 'geist', 'atelier'];
-export const VALID_PALETTES = ['ios', 'jade', 'glacier', 'black-gold', 'iris', 'vermilion', 'mineral', 'neutral-black'];
+export const VALID_DESIGNS = ['geist', 'astryx', 'ios', 'glass', 'material', 'atelier'];
+export const VALID_PALETTES = ['neutral-black', 'vermilion', 'ios', 'jade', 'glacier', 'black-gold', 'iris', 'mineral'];
 export const VALID_FONTS = ['geist', 'system', 'editorial', 'mono'];
 export const VALID_DENSITIES = ['comfortable', 'compact'];
 
 export const DEFAULT_APPEARANCE = Object.freeze({
-  design: 'ios',
-  palette: 'ios',
+  design: 'geist',
+  palette: 'neutral-black',
   font: 'geist',
   density: 'comfortable',
   fontSize: 15

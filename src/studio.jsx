@@ -45,6 +45,7 @@ import {
   saveAppearance,
   saveTheme
 } from './studio/storage/themeStorage.js';
+import { applyCraftUiTheme } from './studio/theme/craftUiBridge.js';
 import { Topbar } from './studio/components/topbar.jsx';
 import { StudioToastBridge } from './studio/components/StudioToastBridge.jsx';
 import { StudioErrorBoundary } from './studio/components/StudioErrorBoundary.jsx';
@@ -244,18 +245,14 @@ function StudioApp() {
 
   useEffect(() => {
     const root = document.documentElement;
-    root.dataset.theme = theme;
-    root.dataset.iasTheme = theme;
-    root.dataset.studioSkin = 'glisse';
-    root.style.colorScheme = theme;
     if (!isStudioEmbedded) {
-      root.dataset.uiDesign = appearance.design;
-      root.dataset.uiPalette = appearance.palette;
-      root.dataset.uiFont = appearance.font;
-      root.dataset.uiDensity = appearance.density;
-      root.style.setProperty('--studio-font-scale', String((appearance.fontSize || 15) / 15));
+      applyCraftUiTheme(root, { theme, appearance });
       saveTheme(theme);
       saveAppearance(appearance);
+    } else {
+      root.dataset.theme = theme;
+      root.dataset.iasTheme = theme;
+      root.style.colorScheme = theme;
     }
   }, [theme, appearance]);
 

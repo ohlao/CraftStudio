@@ -82,7 +82,7 @@ STUDIO_GATEWAY_TYPE=sub2api
 STUDIO_GATEWAY_AUTH=api-key
 STUDIO_AUTH_MODE=gateway
 STUDIO_ALLOWED_ORIGINS=https://studio.example.com
-STUDIO_VERSION=27.1.1
+STUDIO_VERSION=27.1.2
 ```
 
 ### Reverse Proxy Subpaths & Trusted Proxies

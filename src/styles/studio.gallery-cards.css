@@ -10,10 +10,10 @@
 .inspirationWorkspace::before { display: none; }
 
 .inspirationWorkspace .inspirationCanvasGrid {
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(244px, 1fr));
   align-items: stretch;
-  gap: 14px;
-  padding: 2px 2px 20px;
+  gap: 16px;
+  padding: 2px 2px 24px;
   overflow: visible;
 }
 .inspirationWorkspace .inspirationCanvasGrid .caseTile {
@@ -23,11 +23,11 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  transition: border-color 140ms ease, transform 140ms ease;
+  transition: border-color 150ms ease, background-color 150ms ease;
 }
 .inspirationWorkspace .inspirationCanvasGrid .caseTile:hover,
 .inspirationWorkspace .inspirationCanvasGrid .videoInspirationTile:hover {
-  transform: translateY(-1px);
+  border-color: var(--studio-border-strong) !important;
   box-shadow: var(--studio-shadow-soft) !important;
 }
 .inspirationWorkspace .inspirationCanvasGrid .caseTileMain {
@@ -111,7 +111,7 @@
   width: 100%;
   height: 100%;
   border-radius: 0;
-  object-fit: contain !important;
+  object-fit: cover !important;
   transform: none !important;
   opacity: 1;
   transition: opacity 160ms ease;
@@ -122,8 +122,8 @@
   position: static;
   margin: auto 10px 0;
   min-width: 0;
-  min-height: 32px;
-  padding: 4px 0;
+  min-height: 30px;
+  padding: 3px 0;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -133,14 +133,15 @@
   text-align: left;
   cursor: pointer;
 }
-.inspirationWorkspace .casePromptButton svg { flex: 0 0 auto; width: 13px; height: 13px; color: var(--studio-primary); opacity: 0.82; }
+.inspirationWorkspace .casePromptButton:hover { color: var(--studio-text-strong); }
+.inspirationWorkspace .casePromptButton svg { flex: 0 0 auto; width: 13px; height: 13px; color: var(--studio-muted); opacity: 0.8; }
 .inspirationWorkspace .casePromptButton p {
   min-width: 0;
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 11px;
+  font-size: 11.5px;
 }
 .inspirationWorkspace .inspirationCanvasGrid .caseTileActions {
   position: static;
@@ -148,16 +149,16 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 6px;
+  gap: 5px;
   margin: auto 0 0;
   padding: 6px 10px 10px;
 }
 .inspirationWorkspace .inspirationCanvasGrid > .caseTile:not(.promptOnly) .caseTileActions {
-  opacity: 0.78;
+  opacity: 0.94;
   transition: opacity 150ms ease;
 }
 .inspirationWorkspace .inspirationCanvasGrid > .caseTile:not(.promptOnly) .caseTileActions > :not(.appendMiniButton) {
-  opacity: 0.72;
+  opacity: 0.78;
   transition: opacity 150ms ease;
 }
 .inspirationWorkspace .inspirationCanvasGrid > .caseTile:not(.promptOnly):hover .caseTileActions,
@@ -172,28 +173,28 @@
 }
 .inspirationWorkspace .caseTileActions button,
 .inspirationWorkspace .communityPromptStats button {
-  width: 32px; min-width: 32px; height: 32px; min-height: 32px; padding: 0;
+  width: 30px; min-width: 30px; height: 30px; min-height: 30px; padding: 0;
   display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-  border: 1px solid var(--glisse-glass-border-subtle, var(--studio-border)); border-radius: var(--studio-radius-control, 999px);
-  background: var(--glisse-surface-pill, var(--studio-surface-strong)); color: var(--studio-muted);
-  box-shadow: var(--glisse-glass-rim, none); font-size: 12px; font-weight: 550;
-  transition: transform 160ms var(--glisse-spring, ease), background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  border: 1px solid transparent; border-radius: var(--studio-radius-control, 8px);
+  background: transparent; color: var(--studio-muted);
+  box-shadow: none; font-size: 12px; font-weight: 500;
+  transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 .inspirationWorkspace .caseTileActions button:active,
-.inspirationWorkspace .communityPromptStats button:active { transform: scale(0.92); }
+.inspirationWorkspace .communityPromptStats button:active { transform: scale(0.95); }
 .inspirationWorkspace .caseTileActions .appendMiniButton {
-  width: auto; padding: 0 13px; white-space: nowrap; font-weight: 650; color: var(--studio-primary);
-  background: color-mix(in srgb, var(--studio-primary) 12%, var(--glisse-surface-pill, #fff));
-  border-color: color-mix(in srgb, var(--studio-primary) 28%, var(--glisse-glass-border-subtle, var(--studio-border)));
+  width: auto; padding: 0 11px; white-space: nowrap; font-weight: 600; color: var(--studio-text-strong);
+  background: var(--studio-surface-soft);
+  border-color: var(--studio-border-strong);
 }
-.inspirationWorkspace .caseTileActions .secondaryMiniButton { width: auto; min-width: 0; padding: 0 12px; white-space: nowrap; color: var(--studio-text); font-weight: 600; }
+.inspirationWorkspace .caseTileActions .secondaryMiniButton { width: auto; min-width: 0; padding: 0 10px; white-space: nowrap; color: var(--studio-text); font-weight: 500; }
 .inspirationWorkspace .caseTileActions button:hover,
 .inspirationWorkspace .communityPromptStats button:hover {
-  background: var(--studio-surface-hover); color: var(--studio-primary);
-  border-color: color-mix(in srgb, var(--studio-primary) 40%, var(--studio-border));
+  background: var(--studio-surface-soft); color: var(--studio-text-strong);
+  border-color: var(--studio-border);
 }
-.inspirationWorkspace .caseTileActions .appendMiniButton:hover { background: var(--studio-primary); color: var(--studio-on-primary, #fff); border-color: var(--studio-primary); }
-.inspirationWorkspace .caseTileActions .favoriteMiniButton.active { color: #f59e0b; border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.14); }
+.inspirationWorkspace .caseTileActions .appendMiniButton:hover { background: var(--studio-cta-bg); color: var(--studio-on-primary, #fff); border-color: var(--studio-cta-bg); }
+.inspirationWorkspace .caseTileActions .favoriteMiniButton.active { color: #d97706; border-color: color-mix(in srgb, #d97706 34%, transparent); background: color-mix(in srgb, #d97706 10%, transparent); }
 
 .inspirationWorkspace .promptOnlyZone {
   grid-column: 1 / -1;
@@ -309,19 +310,19 @@
 .videoInspirationCard,
 .promptOnlyZone,
 .galleryWorkspacePanel .inspirationCanvasGrid .caseTile {
-  border: 1px solid var(--glisse-glass-border, var(--studio-border)) !important;
-  border-radius: var(--studio-radius-card, 20px) !important;
-  background: var(--glisse-surface-elevated, var(--studio-surface-strong)) !important;
-  box-shadow: var(--glisse-glass-rim), var(--studio-shadow-soft) !important;
-  backdrop-filter: var(--glisse-blur-control, none);
+  border: 1px solid var(--studio-border) !important;
+  border-radius: var(--studio-radius-card, 10px) !important;
+  background: var(--studio-surface-solid, var(--studio-surface-strong)) !important;
+  box-shadow: none !important;
+  backdrop-filter: none;
 }
 .categoryTile:hover,
 .caseTile:hover,
 .historyGalleryCard:hover,
 .videoInspirationCard:hover {
-  border-color: color-mix(in srgb, var(--studio-primary) 42%, var(--glisse-glass-border)) !important;
-  background: var(--studio-surface-strong) !important;
-  box-shadow: var(--glisse-glass-rim), var(--studio-shadow) !important;
+  border-color: var(--studio-border-strong) !important;
+  background: var(--studio-surface-solid, var(--studio-surface-strong)) !important;
+  box-shadow: var(--studio-shadow-soft) !important;
 }
 .caseMedia,
 .categoryThumbs,
@@ -344,7 +345,7 @@
 .historyGalleryGrid .historyActions > button { height: 30px !important; min-height: 30px !important; padding: 0 11px !important; display: inline-flex !important; align-items: center !important; gap: 5px !important; border: 1px solid var(--glisse-glass-border-subtle, var(--studio-border)) !important; border-radius: var(--studio-radius-control, 999px) !important; background: var(--glisse-surface-pill, var(--studio-surface-soft)) !important; color: var(--studio-text) !important; font-size: 12px !important; white-space: nowrap !important; }
 .historyGalleryGrid .historyActions > .historyExportSelect { margin-right: auto !important; }
 .historyPromptDisclosure { display: grid; gap: 8px; }
-.historyPromptToggle { width: fit-content; min-height: 28px; display: inline-flex; align-items: center; gap: 6px; padding: 0 9px; border: 1px solid color-mix(in srgb, var(--studio-primary) 26%, var(--studio-border)); border-radius: var(--studio-radius-control, 999px); background: color-mix(in srgb, var(--studio-primary) 7%, var(--studio-surface-strong)); color: var(--studio-primary); font-size: 11px; font-weight: 850; cursor: pointer; }
+.historyPromptToggle { width: fit-content; min-height: 28px; display: inline-flex; align-items: center; gap: 6px; padding: 0 9px; border: 1px solid var(--studio-border); border-radius: var(--studio-radius-control, 8px); background: var(--studio-surface-soft); color: var(--studio-text-strong); font-size: 11px; font-weight: 600; cursor: pointer; }
 .historyPromptExcerpt { max-height: 76px; margin: 0; overflow: hidden; color: var(--studio-muted); font-size: 12px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .historyPromptExpanded { max-height: min(360px, 42dvh); overflow-y: auto; padding-right: 4px; }
 .caseMedia > video { width: 100%; height: 100%; object-fit: cover; }
@@ -353,16 +354,7 @@
 .historyGalleryCard,
 .videoInspirationCard,
 .historyGalleryGrid .historyTile {
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-@media (hover: hover) {
-  .categoryTile:hover,
-  .caseTile:hover,
-  .historyGalleryCard:hover,
-  .videoInspirationCard:hover,
-  .historyGalleryGrid .historyTile:hover {
-    transform: translateY(-2px);
-  }
+  transition: border-color 160ms ease, box-shadow 180ms ease, background-color 160ms ease;
 }
 .caseTileActions button,
 .communityPromptStats button,

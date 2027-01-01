@@ -1295,27 +1295,26 @@
 }
 
 .referenceSideBody:not(.hasReferenceItems) {
-  min-height: 174px;
+  min-height: 76px;
 }
 
 .referenceSideBody:not(.hasReferenceItems) .sideUploadDrop {
-  min-height: 142px;
-  height: 142px;
-  border-radius: 18px;
+  min-height: 68px;
+  height: 68px;
+  padding: 10px 12px;
+  border-radius: var(--studio-radius-card, 8px);
 }
 
 .referenceSideBody .sideUploadDrop {
   border-style: dashed;
-  border-color: color-mix(in srgb, var(--studio-primary) 24%, var(--studio-border));
-  background:
-    radial-gradient(circle at 50% 8%, color-mix(in srgb, var(--studio-primary) 10%, transparent), transparent 58%),
-    color-mix(in srgb, var(--studio-surface-soft) 88%, transparent);
+  border-color: var(--studio-border-strong);
+  background: var(--studio-surface-soft);
 }
 
 .railBottomBar { gap: 10px; }
 .railPreferenceRow { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
-.railPreferenceRow .railThemeButton { width: 100%; height: 38px; min-height: 38px; display: inline-flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; font-weight: 600; border-radius: 10px; }
-.railPreferenceRow .railLanguageButton span { font-size: 12px; font-weight: 800; line-height: 1; }
+.railPreferenceRow .railThemeButton { width: 100%; height: 38px; min-height: 38px; display: inline-flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; font-weight: 500; border-radius: var(--studio-radius-control, 8px); }
+.railPreferenceRow .railLanguageButton span { font-size: 12px; font-weight: 600; line-height: 1; }
 
 @media (min-width: 1081px) {
   .creationDesk.referencesOpen,
@@ -2081,9 +2080,9 @@
 
 .creationDesk.composerOpen .composerGenerateAction {
   border: 0;
-  background: linear-gradient(135deg, var(--studio-primary), color-mix(in srgb, var(--studio-primary) 74%, #047e77));
-  color: #fff;
-  box-shadow: 0 14px 28px color-mix(in srgb, var(--studio-primary) 24%, transparent);
+  background: var(--studio-cta-bg);
+  color: var(--studio-on-primary);
+  box-shadow: none;
 }
 
 .creationDesk.composerOpen .composerAssistantAction span,

@@ -1,8 +1,8 @@
 @layer workbench {
-/* Atelier Slate typography: crisp CJK/Latin balance with tabular numeric alignment. */
+/* CraftUI typography bridge: crisp Geist/CJK balance, Paper serif headings, tabular numeric alignment. */
 :root {
-  --studio-font-sans: "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", sans-serif;
-  --studio-font-display: "Segoe UI Variable Display", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --studio-font-sans: var(--ui-font-sans, "Geist", "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", sans-serif);
+  --studio-font-display: var(--ui-font-heading, var(--studio-font-sans));
   font-family: var(--studio-font-sans);
   font-kerning: normal;
   font-optical-sizing: auto;
@@ -26,8 +26,8 @@ body textarea,
 .studioLayout :is(h1, h2, h3, h4, h5, h6) {
   font-family: var(--studio-font-display);
   font-kerning: normal;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-weight: var(--ui-heading-weight, 600);
+  letter-spacing: var(--ui-heading-tracking, -0.025em);
   text-wrap: balance;
 }
 

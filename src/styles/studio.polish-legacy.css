@@ -1694,7 +1694,7 @@ html[lang="en"] .bottomComposerBar::before {
 
 .sideProjectList {
   display: grid;
-  gap: 8px;
+  gap: 2px;
 }
 
 .sideProjectItem {
@@ -1705,18 +1705,19 @@ html[lang="en"] .bottomComposerBar::before {
 .sideProjectOpen {
   width: 100%;
   display: grid;
-  align-items: stretch;
-  border: 1px solid var(--studio-border);
-  background: var(--studio-surface-strong);
+  align-items: center;
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--studio-text);
   text-align: left;
-  box-shadow: var(--studio-shadow-soft);
+  box-shadow: none;
+  border-radius: var(--studio-radius-field, 8px);
 }
 
 .sideProjectItem.active .sideProjectOpen,
 .sideProjectOpen:hover {
-  border-color: color-mix(in srgb, var(--studio-primary) 34%, var(--studio-border));
-  background: color-mix(in srgb, var(--studio-primary) 6%, var(--studio-surface-strong));
+  border-color: transparent;
+  background: var(--studio-surface-hover);
 }
 
 .sideProjectThumb {
@@ -1724,8 +1725,8 @@ html[lang="en"] .bottomComposerBar::before {
   display: grid;
   place-items: center;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--studio-border) 78%, transparent);
-  background: var(--studio-surface-hover);
+  border: 1px solid color-mix(in srgb, var(--studio-border) 72%, transparent);
+  background: var(--studio-surface-soft);
 }
 
 .sideProjectThumb img {
@@ -1738,8 +1739,8 @@ html[lang="en"] .bottomComposerBar::before {
 .sideProjectText {
   min-width: 0;
   display: grid;
-  align-content: start;
-  gap: 3px;
+  align-content: center;
+  gap: 2px;
 }
 
 .sideProjectTopline {
@@ -1756,17 +1757,18 @@ html[lang="en"] .bottomComposerBar::before {
 
 .sideProjectOpen strong {
   color: var(--studio-text-strong);
-  font-size: 11px;
-  font-weight: 950;
+  font-size: 12.5px;
+  font-weight: 550;
   white-space: nowrap;
 }
 
 .sideProjectOpen b {
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--studio-primary) 10%, var(--studio-surface-soft));
-  color: var(--studio-primary);
-  font-size: 9px;
-  line-height: 1.1;
+  border-radius: var(--ui-badge-radius, 5px);
+  background: var(--studio-surface-soft);
+  color: var(--studio-muted);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.15;
 }
 
 .sideProjectOpen em {

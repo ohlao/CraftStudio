@@ -4,20 +4,22 @@
   gap: 8px;
   padding: 10px 12px;
   border: 1px solid var(--studio-border);
-  border-radius: var(--studio-radius-card, 12px);
-  background: color-mix(in srgb, var(--studio-surface-soft) 72%, var(--studio-surface));
+  border-radius: var(--studio-radius-card, 10px);
+  background: var(--studio-surface-solid);
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .autoTuneControlBar.isCompact {
-  padding: 6px 10px;
-  border-radius: var(--studio-radius-field, 10px);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   gap: 6px;
 }
 
 .autoTuneControlBar.isEnabled {
-  border-color: color-mix(in srgb, var(--studio-primary) 34%, var(--studio-border));
-  background: color-mix(in srgb, var(--studio-primary) 5%, var(--studio-surface-soft));
+  border-color: var(--studio-border-strong);
+  background: var(--studio-surface-soft);
 }
 
 .autoTuneBarHead {
@@ -33,18 +35,18 @@
   align-items: center;
   gap: 6px;
   color: var(--studio-text-strong);
-  font-size: 12.5px;
-  font-weight: 650;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .autoTuneModeGroup {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 2px;
+  padding: 3px;
   border: 1px solid var(--studio-border);
-  border-radius: var(--studio-radius-control, 9px);
-  background: var(--studio-surface);
+  border-radius: var(--studio-radius-control, 8px);
+  background: var(--studio-surface-soft);
 }
 
 .autoTuneModeBtn {
@@ -54,21 +56,26 @@
   align-items: center;
   gap: 4px;
   border: 0;
-  border-radius: var(--studio-radius-control, 7px);
+  border-radius: calc(var(--studio-radius-control, 8px) - 2px);
   background: transparent;
   color: var(--studio-muted);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   transition: background-color 0.16s ease, color 0.16s ease;
 }
 
 .autoTuneModeBtn:hover:not(:disabled) {
   color: var(--studio-text-strong);
-  background: color-mix(in srgb, var(--studio-primary) 8%, transparent);
+  background: var(--studio-surface-hover);
 }
 
-.autoTuneModeBtn.isActive { background: var(--studio-primary); color: var(--studio-on-primary, #ffffff); }
+.autoTuneModeBtn.isActive {
+  background: var(--studio-surface-solid);
+  color: var(--studio-text-strong);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), inset 0 0 0 1px var(--studio-border);
+}
 .autoTuneModeBtn:disabled { opacity: 0.45; cursor: not-allowed; }
 .autoTuneRunningActions { display: inline-flex; align-items: center; gap: 6px; }
 

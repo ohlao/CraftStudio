@@ -581,7 +581,7 @@ export function SingleGenerationWorkspace({
         </div>
         <div className="singleGenerationSide">
           <section className={`singleGenerationPanel singleLatestResult ${hasPrimaryResult ? 'hasResult' : ''}`}>
-            {hasPrimaryResult && (isVideoSingleMode || singleResultCount > 1) ? (
+            {hasPrimaryResult && isVideoSingleMode ? (
               <div className="singleGenerationHead singleStageCompactHead">
                 <div>
                   <span>{t('composer.resultCount', '共 {count} 张', { count: singleResultCount })}</span>

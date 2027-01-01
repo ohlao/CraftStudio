@@ -34,8 +34,8 @@ export default function AppearancePickerPanel({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [onClose]);
 
-  const design = appearance.design || 'ios';
-  const palette = appearance.palette || 'ios';
+  const design = appearance.design || 'geist';
+  const palette = appearance.palette || 'neutral-black';
   const font = appearance.font || 'geist';
   const density = appearance.density || 'comfortable';
   const fontSize = Number(appearance.fontSize || 15);

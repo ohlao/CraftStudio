@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [27.1.2] - 2027-01-01
+
+### Added
+- **CraftUI Paper & Ink Design System Integration**: Integrated `@ai-design-system/tokens@27.101.3` via a live L0→L3 runtime token bridge (`src/studio/theme/craftUiBridge.js` with unit coverage). Ships **Ink (`geist` + `neutral-black`)** as the default obsidian darkroom experience alongside **Paper (`astryx` + `vermilion`)** with static SVG washi grain, serif editorial headings, and tactile stamp primary CTAs.
+- **Single-Studio Filmstrip Switcher**: Added a thumbnail filmstrip bar beneath multi-result darkroom previews using CSS background tiles (preserving single-hero DOM invariants).
+- **Updated Bilingual Visual Assets**: Added Paper showcase screenshots (`workstation-paper-zh.png` / `workstation-paper-en.png`), refreshed all 14 EN/ZH screenshots, and rebuilt a compact 3.0 MB `docs/screenshots/demo-workflow.gif`.
+
+### Changed
+- **Deep Visual & Layout Overhaul**: Stripped nested box-in-box borders, electric-blue UI clutter, and heavy `800–950` font weights across the topbar, left rail, single-generation form, gallery cards, infinite canvas, and right context panel.
+- **Frameless Darkroom Stage & Full-Bleed Gallery**: Converted single-generation preview into a frameless floating darkroom stage with a unified frosted action pill; upgraded Inspiration Gallery cards to edge-to-edge `object-fit: cover` crops with zero hover layout shift (`0 CLS`).
+- **Automatic Infinite Canvas Viewport Framing**: Entering the Infinite Canvas view now automatically frames existing nodes centered within the unobstructed viewport above the bottom composer and left of the right context panel (capped at `<= 100%` zoom).
+
+### Fixed
+- **Canvas Composer CTA Contrast & Port Geometry**: Removed legacy teal gradient and `#fff !important` overrides that caused white-on-white Generate buttons on Ink Dark canvas; restored exact `12×12` circular node ports and flattened triple-nested right-panel prompt containers.
+- **Cold-Load Hero Image Visibility & EN Canvas Dock Alignment**: Eliminated the initial index jump and `ResultMediaImage` decode race that could leave a freshly hydrated hero image hidden, and restricted the legacy English `canvasAutoTuneDock` vertical offset to narrow viewports so it never overlaps node toolbars at desktop widths.
+
 ## [27.1.1] - 2027-01-01
 
 ### Added
@@ -439,7 +455,8 @@ Platform suppliers require administrator configuration and publication. This rel
 - Added the local development proxy `VITE_DEV_SUB2API_PROXY_TARGET` for real upstream testing.
 - Reworked image/video workspaces, template library, inspiration plaza, history records, deployment docs, acknowledgements, and asset-library protection notes.
 
-[Unreleased]: https://github.com/ohlao/CraftStudio/compare/v27.1.1...HEAD
+[Unreleased]: https://github.com/ohlao/CraftStudio/compare/v27.1.2...HEAD
+[27.1.2]: https://github.com/ohlao/CraftStudio/compare/v27.1.1...v27.1.2
 [27.1.1]: https://github.com/ohlao/CraftStudio/compare/v1.0.53...v27.1.1
 [1.0.39]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.38...v1.0.39
 [1.0.38]: https://github.com/margetrp-hub/image-agent-studio/compare/v1.0.37...v1.0.38

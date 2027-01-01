@@ -1,86 +1,90 @@
 export const APPEARANCE_BUNDLES = Object.freeze([
   {
+    id: 'ink-dark',
+    design: 'geist',
+    palette: 'neutral-black',
+    mode: 'dark',
+    labelKey: 'appearance.bundleGeistDark',
+    fallbackLabel: '墨界 · Ink 深空',
+    badge: 'Ink',
+    swatches: ['#060608', '#f4f4f6'],
+    glass: false
+  },
+  {
+    id: 'paper-light',
+    design: 'astryx',
+    palette: 'vermilion',
+    mode: 'light',
+    labelKey: 'appearance.bundlePaperLight',
+    fallbackLabel: '素构 · Paper 纸墨',
+    badge: 'Paper',
+    swatches: ['#f4efe4', '#b83828'],
+    glass: false
+  },
+  {
+    id: 'ink-light',
+    design: 'geist',
+    palette: 'neutral-black',
+    mode: 'light',
+    labelKey: 'appearance.bundleInkLight',
+    fallbackLabel: '墨界 · Ink 纯白',
+    badge: 'Light',
+    swatches: ['#f8f8fa', '#111115'],
+    glass: false
+  },
+  {
+    id: 'paper-dark',
+    design: 'astryx',
+    palette: 'vermilion',
+    mode: 'dark',
+    labelKey: 'appearance.bundlePaperDark',
+    fallbackLabel: '素构 · Paper 夜墨',
+    badge: 'Night',
+    swatches: ['#16120f', '#e37e6b'],
+    glass: false
+  },
+  {
+    id: 'liquid-black-gold',
+    design: 'glass',
+    palette: 'black-gold',
+    mode: 'dark',
+    labelKey: 'appearance.bundleBlackGold',
+    fallbackLabel: '霜降 · 黑金流光',
+    badge: '24K',
+    swatches: ['#080705', '#dcc080'],
+    glass: true
+  },
+  {
     id: 'ios-liquid-glass',
     design: 'ios',
     palette: 'ios',
     mode: 'light',
     labelKey: 'appearance.bundleIosLight',
-    fallbackLabel: 'Glisse · 浅色玻璃',
-    badge: 'iOS 27',
-    swatches: ['#e8f0fc', '#007aff'],
+    fallbackLabel: '液态 · 浅色玻璃',
+    badge: 'Liquid',
+    swatches: ['#eef3fc', '#0a4ec2'],
     glass: true
-  },
-  {
-    id: 'ios-liquid-dark',
-    design: 'ios',
-    palette: 'ios',
-    mode: 'dark',
-    labelKey: 'appearance.bundleIosDark',
-    fallbackLabel: 'Glisse · 深空夜幕',
-    badge: 'Night',
-    swatches: ['#090b10', '#0a84ff'],
-    glass: true
-  },
-  {
-    id: 'liquid-black-gold',
-    design: 'ios',
-    palette: 'black-gold',
-    mode: 'dark',
-    labelKey: 'appearance.bundleBlackGold',
-    fallbackLabel: '黑金流光玻璃',
-    badge: '24K',
-    swatches: ['#0b0a08', '#d4af37'],
-    glass: true
-  },
-  {
-    id: 'glass-jade',
-    design: 'glass',
-    palette: 'jade',
-    mode: 'light',
-    labelKey: 'appearance.bundleJadeGlass',
-    fallbackLabel: '流璃 · 翡翠青',
-    swatches: ['#edf6f4', '#0f766e'],
-    glass: true
-  },
-  {
-    id: 'material-glacier',
-    design: 'material',
-    palette: 'glacier',
-    mode: 'light',
-    labelKey: 'appearance.bundleMaterialLight',
-    fallbackLabel: 'Google M3 · 浅色',
-    swatches: ['#f0f4f9', '#0e63e5'],
-    glass: false
-  },
-  {
-    id: 'geist-monochrome',
-    design: 'geist',
-    palette: 'neutral-black',
-    mode: 'dark',
-    labelKey: 'appearance.bundleGeistDark',
-    fallbackLabel: '极简线框 · 黑曜',
-    swatches: ['#090a0d', '#e5e7eb'],
-    glass: false
   }
 ]);
 
 export const APPEARANCE_DESIGNS = Object.freeze([
-  { value: 'ios', labelKey: 'appearance.designIos', fallbackLabel: 'Glisse 液态玻璃', descKey: 'appearance.designIosDesc', fallbackDesc: 'iOS 27 通透折射与胶囊控件' },
-  { value: 'glass', labelKey: 'appearance.designGlass', fallbackLabel: '流璃磨砂', descKey: 'appearance.designGlassDesc', fallbackDesc: '轻盈冷感磨砂与微色散晕光' },
-  { value: 'material', labelKey: 'appearance.designMaterial', fallbackLabel: 'Google M3', descKey: 'appearance.designMaterialDesc', fallbackDesc: '色调分层与柔和立体浮影' },
-  { value: 'geist', labelKey: 'appearance.designGeist', fallbackLabel: '极简线框', descKey: 'appearance.designGeistDesc', fallbackDesc: '锐利几何边框与精密网格' },
-  { value: 'atelier', labelKey: 'appearance.designAtelier', fallbackLabel: '织光展陈', descKey: 'appearance.designAtelierDesc', fallbackDesc: '暖宣纸韵律与舒展视界' }
+  { value: 'geist', labelKey: 'appearance.designGeist', fallbackLabel: 'Ink · 墨界黑白', descKey: 'appearance.designGeistDesc', fallbackDesc: '零干扰黑白暗房与精密发丝结构' },
+  { value: 'astryx', labelKey: 'appearance.designAstryx', fallbackLabel: 'Paper · 素构纸墨', descKey: 'appearance.designAstryxDesc', fallbackDesc: '宣纸肌理、衬线标题与朱印按压质感' },
+  { value: 'ios', labelKey: 'appearance.designIos', fallbackLabel: 'Liquid · 液态玻璃', descKey: 'appearance.designIosDesc', fallbackDesc: '通透折射与悬浮胶囊控件' },
+  { value: 'glass', labelKey: 'appearance.designGlass', fallbackLabel: 'Frost · 霜降磨砂', descKey: 'appearance.designGlassDesc', fallbackDesc: '冷感磨砂与微光描边' },
+  { value: 'material', labelKey: 'appearance.designMaterial', fallbackLabel: 'Tonal · 质感层级', descKey: 'appearance.designMaterialDesc', fallbackDesc: '无框色调分层与柔和立体浮影' },
+  { value: 'atelier', labelKey: 'appearance.designAtelier', fallbackLabel: 'Atelier · 织光展陈', descKey: 'appearance.designAtelierDesc', fallbackDesc: '暖调展陈与舒展视觉韵律' }
 ]);
 
 export const APPEARANCE_PALETTES = Object.freeze([
-  { value: 'ios', labelKey: 'appearance.paletteIos', fallbackLabel: '苹果蓝', swatch: '#007aff' },
-  { value: 'jade', labelKey: 'appearance.paletteJade', fallbackLabel: '翡翠青', swatch: '#0f766e' },
-  { value: 'glacier', labelKey: 'appearance.paletteGlacier', fallbackLabel: '冰川蓝', swatch: '#0e63e5' },
-  { value: 'black-gold', labelKey: 'appearance.paletteBlackGold', fallbackLabel: '黑金流光', swatch: '#d4af37' },
-  { value: 'iris', labelKey: 'appearance.paletteIris', fallbackLabel: '暮光紫', swatch: '#675bb2' },
-  { value: 'vermilion', labelKey: 'appearance.paletteVermilion', fallbackLabel: '和纸朱印', swatch: '#c2412d' },
+  { value: 'neutral-black', labelKey: 'appearance.paletteNeutral', fallbackLabel: '炭墨黑白', swatch: '#18181b' },
+  { value: 'vermilion', labelKey: 'appearance.paletteVermilion', fallbackLabel: '和纸朱印', swatch: '#b83828' },
+  { value: 'black-gold', labelKey: 'appearance.paletteBlackGold', fallbackLabel: '鎏金黑曜', swatch: '#d4af37' },
+  { value: 'jade', labelKey: 'appearance.paletteJade', fallbackLabel: '翡翠青', swatch: '#35765d' },
   { value: 'mineral', labelKey: 'appearance.paletteMineral', fallbackLabel: '莫兰迪石青', swatch: '#355a66' },
-  { value: 'neutral-black', labelKey: 'appearance.paletteNeutral', fallbackLabel: '中性墨黑', swatch: '#282828' }
+  { value: 'ios', labelKey: 'appearance.paletteIos', fallbackLabel: '晴空蓝', swatch: '#0a4ec2' },
+  { value: 'glacier', labelKey: 'appearance.paletteGlacier', fallbackLabel: '冰川蓝', swatch: '#0e63e5' },
+  { value: 'iris', labelKey: 'appearance.paletteIris', fallbackLabel: '暮光紫', swatch: '#675bb2' }
 ]);
 
 export const APPEARANCE_FONTS = Object.freeze([

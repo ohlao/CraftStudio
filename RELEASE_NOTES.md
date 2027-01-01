@@ -1,5 +1,14 @@
 ﻿# Release Notes
 
+## 27.1.2
+
+### Highlights
+
+- **CraftUI Paper & Ink Deep Visual Overhaul**: Integrated `@ai-design-system/tokens@27.101.3` (`L0→L3` runtime bridge) to establish a restrained, editorial **Ink Monochrome (`geist` + `neutral-black`)** default darkroom UI and a flagship **Paper Warm Washi (`astryx` + `vermilion`)** companion theme with tactile stamp CTAs and serif display typography.
+- **Frameless Darkroom Stage & Filmstrip Switcher**: Narrowed the single-studio parameter rail (`348–376px`), removed hollow preview frames and redundant result counters, consolidated result actions into one frosted floating pill, and added a bottom filmstrip switcher.
+- **Full-Bleed Inspiration Gallery & Clean Infinite Canvas**: Switched gallery cards to edge-to-edge `object-fit: cover` with zero hover shift (`0 CLS`), added automatic unobstructed viewport framing when switching into Infinite Canvas, flattened triple-nested right-panel prompt borders, restored crisp `12×12` circular node ports, and eliminated legacy teal/`#fff !important` contrast bugs on dark-mode canvas CTAs.
+- **Refreshed Documentation Visuals**: Recaptured all 14 EN/ZH screenshots (including Paper showcase previews) and rebuilt a 3.0 MB `docs/screenshots/demo-workflow.gif`.
+
 ## 27.1.1
 
 ### Highlights
