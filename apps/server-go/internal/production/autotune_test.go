@@ -89,7 +89,7 @@ func TestNormalizeCritiqueHardDefectGate(t *testing.T) {
 func TestAutoTuneServerLoop_HardDefectTriggersImageEditAndConverges(t *testing.T) {
 	srv, dataDir := newLocalAutoTuneTestServer(t)
 	pngB64 := base64.StdEncoding.EncodeToString(makeTinyTestPNG(t, 20, 120, 220))
-	secretKey := "sk-super-secret-autotune-key-99999"
+	secretKey := "test-autotune-secret-99999"
 
 	var mu sync.Mutex
 	genCalls := 0
