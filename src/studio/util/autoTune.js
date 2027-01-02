@@ -13,13 +13,23 @@ export const AUTO_TUNE_FOCUS_TAGS = [
 
 export const AUTO_TUNE_ALLOWED_QUALITIES = ['low', 'medium', 'high'];
 
+export const AUTO_TUNE_STRATEGIES = ['reroll', 'image-edit', 'keep-best'];
+
+export const AUTO_TUNE_CANDIDATE_COUNTS = [1, 2, 4];
+
+export const AUTO_TUNE_DEFECT_SCORE_CAP = 70;
+
 export const AUTO_TUNE_DEFAULT_CONFIG = {
   mode: 'off',
   maxRounds: 3,
   targetScore: 85,
   requirements: '',
   focusTags: [],
-  autoApplyQuality: true
+  autoApplyQuality: true,
+  allowImageEdit: true,
+  stopOnPlateau: true,
+  initialCandidates: 1,
+  backgroundExecution: true
 };
 
 function clampInt(value, fallback, min, max) {
@@ -46,6 +56,19 @@ export function normalizeAutoTuneConfig(raw = {}) {
   const autoApplyQuality = source.autoApplyQuality === undefined
     ? AUTO_TUNE_DEFAULT_CONFIG.autoApplyQuality
     : Boolean(source.autoApplyQuality);
+  const allowImageEdit = source.allowImageEdit === undefined
+    ? AUTO_TUNE_DEFAULT_CONFIG.allowImageEdit
+    : Boolean(source.allowImageEdit);
+  const stopOnPlateau = source.stopOnPlateau === undefined
+    ? AUTO_TUNE_DEFAULT_CONFIG.stopOnPlateau
+    : Boolean(source.stopOnPlateau);
+  const rawCandidates = Number(source.initialCandidates);
+  const initialCandidates = AUTO_TUNE_CANDIDATE_COUNTS.includes(rawCandidates)
+    ? rawCandidates
+    : AUTO_TUNE_DEFAULT_CONFIG.initialCandidates;
+  const backgroundExecution = source.backgroundExecution === undefined
+    ? AUTO_TUNE_DEFAULT_CONFIG.backgroundExecution
+    : Boolean(source.backgroundExecution);
 
   return {
     mode,
@@ -53,7 +76,11 @@ export function normalizeAutoTuneConfig(raw = {}) {
     targetScore,
     requirements,
     focusTags,
-    autoApplyQuality
+    autoApplyQuality,
+    allowImageEdit,
+    stopOnPlateau,
+    initialCandidates,
+    backgroundExecution
   };
 }
 
@@ -62,7 +89,11 @@ export function loadAutoTunePrefs() {
     maxRounds: AUTO_TUNE_DEFAULT_CONFIG.maxRounds,
     targetScore: AUTO_TUNE_DEFAULT_CONFIG.targetScore,
     focusTags: [...AUTO_TUNE_DEFAULT_CONFIG.focusTags],
-    autoApplyQuality: AUTO_TUNE_DEFAULT_CONFIG.autoApplyQuality
+    autoApplyQuality: AUTO_TUNE_DEFAULT_CONFIG.autoApplyQuality,
+    allowImageEdit: AUTO_TUNE_DEFAULT_CONFIG.allowImageEdit,
+    stopOnPlateau: AUTO_TUNE_DEFAULT_CONFIG.stopOnPlateau,
+    initialCandidates: AUTO_TUNE_DEFAULT_CONFIG.initialCandidates,
+    backgroundExecution: AUTO_TUNE_DEFAULT_CONFIG.backgroundExecution
   };
   try {
     if (typeof localStorage === 'undefined') return defaults;
@@ -73,7 +104,11 @@ export function loadAutoTunePrefs() {
       maxRounds: parsed.maxRounds,
       targetScore: parsed.targetScore,
       focusTags: parsed.focusTags,
-      autoApplyQuality: parsed.autoApplyQuality
+      autoApplyQuality: parsed.autoApplyQuality,
+      allowImageEdit: parsed.allowImageEdit,
+      stopOnPlateau: parsed.stopOnPlateau,
+      initialCandidates: parsed.initialCandidates,
+      backgroundExecution: parsed.backgroundExecution
     };
   } catch {
     return defaults;
@@ -88,7 +123,11 @@ export function saveAutoTunePrefs(config = {}) {
       maxRounds: normalized.maxRounds,
       targetScore: normalized.targetScore,
       focusTags: normalized.focusTags,
-      autoApplyQuality: normalized.autoApplyQuality
+      autoApplyQuality: normalized.autoApplyQuality,
+      allowImageEdit: normalized.allowImageEdit,
+      stopOnPlateau: normalized.stopOnPlateau,
+      initialCandidates: normalized.initialCandidates,
+      backgroundExecution: normalized.backgroundExecution
     }));
   } catch {
     // Ignore storage quota or private browsing errors
@@ -179,6 +218,35 @@ function sanitizeParamPatch(rawPatch) {
   return null;
 }
 
+function normalizeCritiqueStrategy(rawStrategy) {
+  const value = String(rawStrategy || '').trim().toLowerCase();
+  if (value === 'image-edit' || value === 'image_edit' || value === 'edit' || value === 'inpaint' || value === 'refine') {
+    return 'image-edit';
+  }
+  if (value === 'keep-best' || value === 'keep_best' || value === 'keep') {
+    return 'keep-best';
+  }
+  return 'reroll';
+}
+
+function normalizeBestCandidateIndex(rawIndex) {
+  const num = Number(rawIndex);
+  if (!Number.isFinite(num) || num < 0) return 0;
+  return Math.min(8, Math.floor(num));
+}
+
+function applyHardDefectGate({ score, passed, criticalDefects }) {
+  const hasCriticalDefects = Array.isArray(criticalDefects) && criticalDefects.length > 0;
+  if (!hasCriticalDefects) {
+    return { score, passed, defectBlocked: false };
+  }
+  return {
+    score: Math.min(score, AUTO_TUNE_DEFECT_SCORE_CAP),
+    passed: false,
+    defectBlocked: true
+  };
+}
+
 export function parseCritiqueResponse(input, { targetScore = 85 } = {}) {
   const safeTarget = clampInt(targetScore, 85, 50, 100);
   if (input && typeof input === 'object' && !Array.isArray(input)) {
@@ -187,18 +255,32 @@ export function parseCritiqueResponse(input, { targetScore = 85 } = {}) {
       : null;
     const obj = nested || input;
     const hasScore = obj.score !== undefined && obj.score !== null && Number.isFinite(Number(obj.score));
-    const score = hasScore ? clampInt(obj.score, 0, 0, 100) : (obj.passed === true ? safeTarget : 0);
-    const passed = typeof obj.passed === 'boolean' ? obj.passed : score >= safeTarget;
+    const rawScore = hasScore ? clampInt(obj.score, 0, 0, 100) : (obj.passed === true ? safeTarget : 0);
+    const rawPassed = typeof obj.passed === 'boolean' ? obj.passed : rawScore >= safeTarget;
+    const criticalDefects = normalizeStringList(
+      obj.criticalDefects ?? obj.critical_defects ?? obj.hardDefects ?? obj.fatalIssues,
+      8
+    );
+    const gated = applyHardDefectGate({ score: rawScore, passed: rawPassed, criticalDefects });
+    const visionUsed = typeof input.visionUsed === 'boolean'
+      ? input.visionUsed
+      : (typeof obj.visionUsed === 'boolean' ? obj.visionUsed : true);
     return {
-      score,
-      passed,
+      score: gated.score,
+      passed: gated.passed,
+      defectBlocked: gated.defectBlocked,
+      criticalDefects,
+      strategy: normalizeCritiqueStrategy(obj.strategy),
+      editInstruction: String(obj.editInstruction || obj.edit_instruction || obj.editPrompt || '').trim(),
+      visionUsed,
+      bestCandidateIndex: normalizeBestCandidateIndex(obj.bestCandidateIndex ?? obj.best_candidate_index),
       summary: String(obj.summary || obj.verdict || obj.reason || '').trim(),
       issues: normalizeStringList(obj.issues),
       suggestions: normalizeStringList(obj.suggestions),
       tunedPrompt: String(obj.tunedPrompt || obj.improvedPrompt || obj.finalPrompt || obj.prompt || '').trim(),
       paramPatch: sanitizeParamPatch(obj.paramPatch),
       raw: String(obj.raw || obj.text || JSON.stringify(obj)),
-      model: String(obj.model || '').trim(),
+      model: String(obj.model || input.model || '').trim(),
       parseFailed: false
     };
   }
@@ -209,6 +291,12 @@ export function parseCritiqueResponse(input, { targetScore = 85 } = {}) {
     return {
       score: 0,
       passed: false,
+      defectBlocked: false,
+      criticalDefects: [],
+      strategy: 'reroll',
+      editInstruction: '',
+      visionUsed: true,
+      bestCandidateIndex: 0,
       summary: raw.slice(0, 400),
       issues: [],
       suggestions: [],
@@ -221,11 +309,22 @@ export function parseCritiqueResponse(input, { targetScore = 85 } = {}) {
   }
 
   const hasScore = parsed.score !== undefined && parsed.score !== null && Number.isFinite(Number(parsed.score));
-  const score = hasScore ? clampInt(parsed.score, 0, 0, 100) : (parsed.passed === true ? safeTarget : 0);
-  const passed = typeof parsed.passed === 'boolean' ? parsed.passed : score >= safeTarget;
+  const rawScore = hasScore ? clampInt(parsed.score, 0, 0, 100) : (parsed.passed === true ? safeTarget : 0);
+  const rawPassed = typeof parsed.passed === 'boolean' ? parsed.passed : rawScore >= safeTarget;
+  const criticalDefects = normalizeStringList(
+    parsed.criticalDefects ?? parsed.critical_defects ?? parsed.hardDefects ?? parsed.fatalIssues,
+    8
+  );
+  const gated = applyHardDefectGate({ score: rawScore, passed: rawPassed, criticalDefects });
   return {
-    score,
-    passed,
+    score: gated.score,
+    passed: gated.passed,
+    defectBlocked: gated.defectBlocked,
+    criticalDefects,
+    strategy: normalizeCritiqueStrategy(parsed.strategy),
+    editInstruction: String(parsed.editInstruction || parsed.edit_instruction || parsed.editPrompt || '').trim(),
+    visionUsed: typeof parsed.visionUsed === 'boolean' ? parsed.visionUsed : true,
+    bestCandidateIndex: normalizeBestCandidateIndex(parsed.bestCandidateIndex ?? parsed.best_candidate_index),
     summary: String(parsed.summary || parsed.verdict || parsed.reason || '').trim(),
     issues: normalizeStringList(parsed.issues),
     suggestions: normalizeStringList(parsed.suggestions),
@@ -237,14 +336,80 @@ export function parseCritiqueResponse(input, { targetScore = 85 } = {}) {
   };
 }
 
+export function pickBestCritiqueRound(history = []) {
+  if (!Array.isArray(history) || !history.length) return null;
+  let best = null;
+  for (const item of history) {
+    if (!item || typeof item !== 'object' || item.parseFailed) continue;
+    if (!best) {
+      best = item;
+      continue;
+    }
+    const itemDefects = Array.isArray(item.criticalDefects) ? item.criticalDefects.length : 0;
+    const bestDefects = Array.isArray(best.criticalDefects) ? best.criticalDefects.length : 0;
+    if (itemDefects !== bestDefects) {
+      if (itemDefects < bestDefects) best = item;
+      continue;
+    }
+    const itemScore = clampInt(item.score, 0, 0, 100);
+    const bestScore = clampInt(best.score, 0, 0, 100);
+    if (itemScore > bestScore) {
+      best = item;
+      continue;
+    }
+    if (itemScore === bestScore && Number(item.round || 0) >= Number(best.round || 0)) {
+      best = item;
+    }
+  }
+  return best || history[history.length - 1] || null;
+}
+
+export function isAutoTunePlateau(history = [], { minDelta = 2, consecutive = 2 } = {}) {
+  const valid = (Array.isArray(history) ? history : []).filter((item) => item && !item.parseFailed);
+  if (valid.length < consecutive + 1) return false;
+  const recent = valid.slice(-(consecutive + 1));
+  for (let i = 1; i < recent.length; i += 1) {
+    const prev = recent[i - 1];
+    const curr = recent[i];
+    const prevScore = clampInt(prev.score, 0, 0, 100);
+    const currScore = clampInt(curr.score, 0, 0, 100);
+    const prevDefects = Array.isArray(prev.criticalDefects) ? prev.criticalDefects.length : 0;
+    const currDefects = Array.isArray(curr.criticalDefects) ? curr.criticalDefects.length : 0;
+    if (currScore - prevScore >= minDelta) return false;
+    if (currDefects < prevDefects) return false;
+  }
+  return true;
+}
+
+export function summarizeCritiqueHistory(history = [], maxEntries = 6) {
+  if (!Array.isArray(history) || !history.length) return [];
+  return history
+    .filter((item) => item && typeof item === 'object')
+    .slice(-maxEntries)
+    .map((item) => ({
+      round: clampInt(item.round, 1, 1, 100),
+      score: clampInt(item.score, 0, 0, 100),
+      passed: Boolean(item.passed),
+      strategy: normalizeCritiqueStrategy(item.strategy),
+      criticalDefects: normalizeStringList(item.criticalDefects, 4),
+      issues: normalizeStringList(item.issues, 4),
+      summary: String(item.summary || item.verdict || '').slice(0, 220)
+    }));
+}
+
 export function decideNextAutoRunStep({
   mode = 'off',
   round = 1,
   maxRounds = 3,
   targetScore = 85,
   critique = null,
+  history = [],
+  bestRound = null,
   basePrompt = '',
+  editSourceUrl = '',
   autoApplyQuality = true,
+  allowImageEdit = true,
+  stopOnPlateau = true,
   allowedQualities = []
 } = {}) {
   const safeMaxRounds = clampInt(maxRounds, 3, 1, 8);
@@ -253,37 +418,45 @@ export function decideNextAutoRunStep({
   const cleanBasePrompt = String(basePrompt || '').trim();
 
   if (mode === 'off' || !AUTO_TUNE_MODES.includes(mode)) {
-    return { action: 'stop', reason: 'mode_off', nextPrompt: '', paramPatch: null };
+    return { action: 'stop', reason: 'mode_off', nextPrompt: '', paramPatch: null, strategy: 'reroll' };
   }
 
   if (mode === 'continuous') {
     if (safeRound >= safeMaxRounds) {
-      return { action: 'stop', reason: 'max_rounds', nextPrompt: '', paramPatch: null };
+      return { action: 'stop', reason: 'max_rounds', nextPrompt: '', paramPatch: null, strategy: 'reroll' };
     }
     if (!cleanBasePrompt) {
-      return { action: 'stop', reason: 'empty_prompt', nextPrompt: '', paramPatch: null };
+      return { action: 'stop', reason: 'empty_prompt', nextPrompt: '', paramPatch: null, strategy: 'reroll' };
     }
     return {
       action: 'continue',
       reason: 'continuous_next',
       nextRound: safeRound + 1,
       nextPrompt: cleanBasePrompt,
-      paramPatch: null
+      paramPatch: null,
+      strategy: 'reroll'
     };
   }
 
   if (!critique || typeof critique !== 'object') {
-    return { action: 'stop', reason: 'no_critique', nextPrompt: '', paramPatch: null };
+    return { action: 'stop', reason: 'no_critique', nextPrompt: '', paramPatch: null, strategy: 'reroll' };
   }
 
-  const score = clampInt(critique.score, 0, 0, 100);
-  if (critique.passed === true || score >= safeTarget) {
+  const criticalDefects = normalizeStringList(critique.criticalDefects, 8);
+  const hasCriticalDefects = criticalDefects.length > 0;
+  const rawScore = clampInt(critique.score, 0, 0, 100);
+  const score = hasCriticalDefects ? Math.min(rawScore, AUTO_TUNE_DEFECT_SCORE_CAP) : rawScore;
+  const resolvedBest = bestRound || pickBestCritiqueRound(history);
+
+  if (!hasCriticalDefects && (critique.passed === true || score >= safeTarget)) {
     return {
       action: 'stop',
       reason: 'target_reached',
       nextPrompt: '',
       paramPatch: null,
-      score
+      score,
+      strategy: 'keep-best',
+      bestRound: resolvedBest
     };
   }
 
@@ -293,13 +466,34 @@ export function decideNextAutoRunStep({
       reason: 'max_rounds',
       nextPrompt: '',
       paramPatch: null,
-      score
+      score,
+      strategy: 'keep-best',
+      bestRound: resolvedBest
     };
   }
 
-  const nextPrompt = String(critique.tunedPrompt || '').trim() || cleanBasePrompt;
+  if (stopOnPlateau && Array.isArray(history) && history.length >= 3 && isAutoTunePlateau(history)) {
+    return {
+      action: 'stop',
+      reason: 'plateau',
+      nextPrompt: '',
+      paramPatch: null,
+      score,
+      strategy: 'keep-best',
+      bestRound: resolvedBest
+    };
+  }
+
+  const requestedStrategy = normalizeCritiqueStrategy(critique.strategy);
+  const editImageUrl = String(resolvedBest?.imageUrl || critique.imageUrl || editSourceUrl || '').trim();
+  const useImageEdit = Boolean(allowImageEdit && requestedStrategy === 'image-edit' && editImageUrl);
+  const editInstruction = String(critique.editInstruction || '').trim();
+  const nextPrompt = useImageEdit
+    ? (editInstruction || String(critique.tunedPrompt || '').trim() || cleanBasePrompt)
+    : (String(critique.tunedPrompt || '').trim() || cleanBasePrompt);
+
   if (!nextPrompt) {
-    return { action: 'stop', reason: 'empty_prompt', nextPrompt: '', paramPatch: null, score };
+    return { action: 'stop', reason: 'empty_prompt', nextPrompt: '', paramPatch: null, score, strategy: 'reroll', bestRound: resolvedBest };
   }
 
   let paramPatch = null;
@@ -319,7 +513,12 @@ export function decideNextAutoRunStep({
     nextRound: safeRound + 1,
     nextPrompt,
     paramPatch,
-    score
+    score,
+    strategy: useImageEdit ? 'image-edit' : 'reroll',
+    editInstruction: useImageEdit ? nextPrompt : '',
+    sourceImageUrl: useImageEdit ? editImageUrl : '',
+    sourceRound: useImageEdit ? (resolvedBest?.round || safeRound) : 0,
+    bestRound: resolvedBest
   };
 }
 

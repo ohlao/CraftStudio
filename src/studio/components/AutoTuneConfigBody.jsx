@@ -1,7 +1,7 @@
 import { memo } from 'react';
-import { SlidersHorizontal } from 'lucide-react';
+import { Server, SlidersHorizontal } from 'lucide-react';
 import '../../styles/studio.auto-tune-config.css';
-import { AUTO_TUNE_FOCUS_TAGS } from '../util/autoTune.js';
+import { AUTO_TUNE_CANDIDATE_COUNTS, AUTO_TUNE_FOCUS_TAGS } from '../util/autoTune.js';
 
 function resolveFocusTagLabel(tag, t) {
   if (tag === 'clarity') return t('autoTune.tags.clarity', '清晰度');
@@ -22,6 +22,15 @@ export const AutoTuneConfigBody = memo(function AutoTuneConfigBody({
   setTargetScore,
   autoApplyQuality,
   setAutoApplyQuality,
+  allowImageEdit = true,
+  setAllowImageEdit,
+  stopOnPlateau = true,
+  setStopOnPlateau,
+  initialCandidates = 1,
+  setInitialCandidates,
+  backgroundExecution = true,
+  setBackgroundExecution,
+  serverBackgroundSupported = false,
   focusTags,
   toggleFocusTag,
   requirements,
@@ -133,19 +142,67 @@ export const AutoTuneConfigBody = memo(function AutoTuneConfigBody({
                 onChange={(event) => setTargetScore?.(event.target.value)}
               />
             </label>
-            {!compact ? (
-              <label className="autoTuneCheckField">
-                <input
-                  type="checkbox"
-                  checked={Boolean(autoApplyQuality)}
-                  onChange={(event) => setAutoApplyQuality?.(event.target.checked)}
-                />
-                <span>{t('autoTune.autoQualityLabel', '允许微调画质')}</span>
-              </label>
-            ) : null}
+            <label className="autoTuneField">
+              <span>{t('autoTune.initialCandidatesLabel', '首轮初筛')}</span>
+              <select
+                value={initialCandidates}
+                aria-label={t('autoTune.initialCandidatesLabel', '首轮初筛')}
+                onChange={(event) => setInitialCandidates?.(Number(event.target.value))}
+              >
+                {AUTO_TUNE_CANDIDATE_COUNTS.map((cnt) => (
+                  <option key={cnt} value={cnt}>
+                    {t('autoTune.candidateOption', '{count} 张', { count: cnt })}
+                  </option>
+                ))}
+              </select>
+            </label>
           </>
         ) : null}
       </div>
+
+      {mode === 'auto-tune' ? (
+        <div className="autoTuneOptionChecks">
+          <label className="autoTuneCheckField">
+            <input
+              type="checkbox"
+              checked={Boolean(allowImageEdit)}
+              onChange={(event) => setAllowImageEdit?.(event.target.checked)}
+            />
+            <span>{t('autoTune.allowImageEditLabel', '原图局部精修')}</span>
+          </label>
+          <label className="autoTuneCheckField">
+            <input
+              type="checkbox"
+              checked={Boolean(stopOnPlateau)}
+              onChange={(event) => setStopOnPlateau?.(event.target.checked)}
+            />
+            <span>{t('autoTune.stopOnPlateauLabel', '无提升止损')}</span>
+          </label>
+          {!compact ? (
+            <label className="autoTuneCheckField">
+              <input
+                type="checkbox"
+                checked={Boolean(autoApplyQuality)}
+                onChange={(event) => setAutoApplyQuality?.(event.target.checked)}
+              />
+              <span>{t('autoTune.autoQualityLabel', '允许微调画质')}</span>
+            </label>
+          ) : null}
+          {serverBackgroundSupported ? (
+            <label className="autoTuneCheckField" title={t('autoTune.backgroundRunActive', '服务端后台执行中 · 刷新不中断')}>
+              <input
+                type="checkbox"
+                checked={Boolean(backgroundExecution)}
+                onChange={(event) => setBackgroundExecution?.(event.target.checked)}
+              />
+              <span className="autoTuneBgPill">
+                <Server size={11} aria-hidden="true" />
+                {t('autoTune.backgroundRunLabel', '后台持续运行')}
+              </span>
+            </label>
+          ) : null}
+        </div>
+      ) : null}
 
       {mode === 'auto-tune' ? (
         <div className="autoTuneCriteriaWrap">

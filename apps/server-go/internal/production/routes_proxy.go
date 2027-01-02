@@ -505,8 +505,28 @@ func (s *Server) handlePromptRoute(w http.ResponseWriter, r *http.Request, parts
 		if rawImg != "" && !isValidReverseImageInput(rawImg, s.cfg.MaxImageBytes, s.cfg.AllowPrivateProviderURLs) {
 			return errAPI(http.StatusBadRequest, "INVALID_IMAGE_URL", "")
 		}
+		var candidateImages []string
+		if arr, ok := body["candidateImages"].([]any); ok {
+			for _, item := range arr {
+				if len(candidateImages) >= 4 {
+					break
+				}
+				imgStr := strings.TrimSpace(rawString(item))
+				if imgStr == "" {
+					continue
+				}
+				if !isValidReverseImageInput(imgStr, s.cfg.MaxImageBytes, s.cfg.AllowPrivateProviderURLs) {
+					return errAPI(http.StatusBadRequest, "INVALID_IMAGE_URL", "")
+				}
+				candidateImages = append(candidateImages, imgStr)
+			}
+		}
+		if rawImg == "" && len(candidateImages) > 0 {
+			rawImg = candidateImages[0]
+		}
 		genPrompt := multilineLimit(body["generationPrompt"], PromptMaxLength)
 		reqs := multilineLimit(body["requirements"], 2000)
+		historyCtx := formatCritiqueHistoryContext(body["history"])
 		targetScore := intField(body, "targetScore", 85)
 		if targetScore < 60 {
 			targetScore = 60
@@ -519,13 +539,13 @@ func (s *Server) handlePromptRoute(w http.ResponseWriter, r *http.Request, parts
 		paramCtx := buildPromptParamContext(body)
 
 		critiqueMode = true
-		critiqueVision = rawImg != ""
+		critiqueVision = rawImg != "" || len(candidateImages) > 0
 		critiquePrompt = firstNonEmpty(genPrompt, prompt)
 		critiqueTargetScore = targetScore
 		temperature = 0.3
 
-		messages, textOnlyCritiqueMessages = buildCritiqueMessages(
-			prompt, genPrompt, reqs, paramCtx, lang, targetScore, round, maxRounds, rawImg,
+		messages, textOnlyCritiqueMessages = buildCritiqueMessagesV2(
+			prompt, genPrompt, reqs, historyCtx, paramCtx, lang, targetScore, round, maxRounds, rawImg, candidateImages,
 		)
 	default:
 		return errAPI(http.StatusNotFound, "NOT_FOUND", "")
@@ -706,17 +726,58 @@ func buildPromptParamContext(body map[string]any) string {
 	return "Image parameters: " + strings.Join(items, ", ")
 }
 
+func formatCritiqueHistoryContext(raw any) string {
+	arr, ok := raw.([]any)
+	if !ok || len(arr) == 0 {
+		return ""
+	}
+	if len(arr) > 6 {
+		arr = arr[len(arr)-6:]
+	}
+	var lines []string
+	for _, item := range arr {
+		m, ok := item.(map[string]any)
+		if !ok {
+			continue
+		}
+		round := max(1, intField(m, "round", 1))
+		score := intField(m, "score", 0)
+		strategy := limitText(strField(m, "strategy"), 30)
+		if strategy == "" {
+			strategy = "reroll"
+		}
+		defects := limitStringSlice(m["criticalDefects"], 4, 160)
+		issues := limitStringSlice(m["issues"], 4, 160)
+		lines = append(lines, fmt.Sprintf(
+			"R%d: score=%d, strategy=%s, criticalDefects=[%s], issues=[%s]",
+			round, score, strategy, strings.Join(defects, "; "), strings.Join(issues, "; "),
+		))
+	}
+	return strings.Join(lines, "\n")
+}
+
 func buildCritiqueMessages(prompt, genPrompt, reqs, paramCtx, lang string, targetScore, round, maxRounds int, rawImg string) ([]map[string]any, []map[string]any) {
+	return buildCritiqueMessagesV2(prompt, genPrompt, reqs, "", paramCtx, lang, targetScore, round, maxRounds, rawImg, nil)
+}
+
+func buildCritiqueMessagesV2(prompt, genPrompt, reqs, historyCtx, paramCtx, lang string, targetScore, round, maxRounds int, rawImg string, candidateImages []string) ([]map[string]any, []map[string]any) {
 	isEn := strings.HasPrefix(lang, "en")
-	sysPrompt := "你是严谨的 AI 视觉审片与图像生成提示词调优专家。请严格对照用户原始意图（Original Intent）、当前生成提示词（Generation Prompt）与验收标准（Requirements），评估当前生成图像（若提供）或提示词本身的质量与一致性。" +
+	hasMulti := len(candidateImages) > 1
+	sysPrompt := "你是严谨的 AI 视觉硬伤质检官与图像生成提示词调优专家。请严格对照用户原始意图（Original Intent）、当前生成提示词（Generation Prompt）与验收标准（Requirements），评估当前生成图像（若提供）或提示词本身的质量与一致性。" +
 		"你必须且仅输出一个纯 JSON 对象，禁止输出任何 Markdown 围栏、解释或额外文本。JSON 结构必须为：" +
-		`{"passed":bool,"score":number,"verdict":string,"issues":[string],"strengths":[string],"tunedPrompt":string,"paramPatch":{"quality"?:string}}` +
-		"其中 score 为 0-100 整数；仅当画面/提示词无明显缺陷且 score >= targetScore 时 passed 才为 true；verdict、issues、strengths 使用简体中文；tunedPrompt 必须保留核心创作意图，针对 issues 进行精准修复与强化，输出可直接用于下一轮生成的完整提示词；若无需调整生成参数，paramPatch 传 {}。"
+		`{"passed":bool,"score":number,"criticalDefects":[string],"strategy":"reroll"|"image-edit","editInstruction":string,"verdict":string,"issues":[string],"strengths":[string],"tunedPrompt":string,"paramPatch":{"quality"?:string}`
+	if hasMulti {
+		sysPrompt += `,"bestCandidateIndex":number`
+	}
+	sysPrompt += `}其中 score 为 0-100 整数；criticalDefects 列出致命视觉硬伤（错字/乱码、多指/畸手、肢体错位、缺失核心主体、意外水印边框等，无硬伤则传 []）；仅当 criticalDefects 为空且无明显缺陷且 score >= targetScore 时 passed 才为 true；strategy 在整体构图主体良好仅需局部修补时传 "image-edit" 并填写精准的 editInstruction，需整图重绘时传 "reroll" 且 editInstruction 传 ""；verdict、criticalDefects、issues、strengths 使用简体中文；tunedPrompt 必须保留核心创作意图并修复所有问题，输出可直接用于下一轮整图生成的完整提示词；若无需调整生成参数，paramPatch 传 {}。`
 	if isEn {
-		sysPrompt = "You are a strict AI visual critic and image-generation prompt tuner. Evaluate the generated image (if attached) or prompt consistency strictly against the Original Intent, Generation Prompt, and Acceptance Requirements. " +
+		sysPrompt = "You are a strict AI visual defect inspector and image-generation prompt tuner. Evaluate the generated image(s) (if attached) or prompt consistency strictly against the Original Intent, Generation Prompt, and Acceptance Requirements. " +
 			"Output ONLY a single valid raw JSON object with no markdown fences or extra text. Schema: " +
-			`{"passed":bool,"score":number,"verdict":string,"issues":[string],"strengths":[string],"tunedPrompt":string,"paramPatch":{"quality"?:string}}` +
-			". score must be an integer 0-100; passed is true ONLY when there are no notable defects and score >= targetScore; tunedPrompt must preserve the core creative intent while fixing every identified issue as a complete ready-to-generate prompt; return {} for paramPatch if no parameter change is needed."
+			`{"passed":bool,"score":number,"criticalDefects":[string],"strategy":"reroll"|"image-edit","editInstruction":string,"verdict":string,"issues":[string],"strengths":[string],"tunedPrompt":string,"paramPatch":{"quality"?:string}`
+		if hasMulti {
+			sysPrompt += `,"bestCandidateIndex":number`
+		}
+		sysPrompt += `}. score must be an integer 0-100; criticalDefects lists fatal defects (garbled/misspelled text, deformed hands/extra limbs, broken anatomy, missing subject, unwanted watermarks; [] if none); passed is true ONLY when criticalDefects is empty AND score >= targetScore; set strategy="image-edit" with a concrete editInstruction when overall layout/subject is strong and only local defects need patching, otherwise "reroll"; tunedPrompt must preserve the core creative intent while fixing every identified issue as a complete ready-to-generate prompt; return {} for paramPatch if no parameter change is needed.`
 	}
 
 	var parts []string
@@ -728,6 +789,9 @@ func buildCritiqueMessages(prompt, genPrompt, reqs, paramCtx, lang string, targe
 	if reqs != "" {
 		parts = append(parts, "Acceptance requirements:\n"+reqs)
 	}
+	if historyCtx != "" {
+		parts = append(parts, "Previous rounds (avoid oscillating or repeating failed fixes):\n"+historyCtx)
+	}
 	if paramCtx != "" {
 		parts = append(parts, paramCtx)
 	}
@@ -737,15 +801,25 @@ func buildCritiqueMessages(prompt, genPrompt, reqs, paramCtx, lang string, targe
 		{"role": "system", "content": sysPrompt},
 		{"role": "user", "content": userText},
 	}
-	if rawImg == "" {
+	if !hasMulti && rawImg == "" {
 		return textOnly, textOnly
+	}
+	contentParts := []any{
+		map[string]any{"type": "text", "text": userText},
+	}
+	if hasMulti {
+		for idx, img := range candidateImages {
+			contentParts = append(contentParts,
+				map[string]any{"type": "text", "text": fmt.Sprintf("Candidate #%d (index=%d):", idx+1, idx)},
+				map[string]any{"type": "image_url", "image_url": map[string]any{"url": img}},
+			)
+		}
+	} else {
+		contentParts = append(contentParts, map[string]any{"type": "image_url", "image_url": map[string]any{"url": rawImg}})
 	}
 	multimodal := []map[string]any{
 		{"role": "system", "content": sysPrompt},
-		{"role": "user", "content": []any{
-			map[string]any{"type": "text", "text": userText},
-			map[string]any{"type": "image_url", "image_url": map[string]any{"url": rawImg}},
-		}},
+		{"role": "user", "content": contentParts},
 	}
 	return multimodal, textOnly
 }
@@ -814,18 +888,34 @@ func extractFirstJSONObject(raw string) (map[string]any, bool) {
 	return nil, false
 }
 
+func normalizeCritiqueStrategy(raw string) string {
+	switch strings.ToLower(strings.TrimSpace(raw)) {
+	case "image-edit", "image_edit", "edit", "inpaint", "refine":
+		return "image-edit"
+	case "keep-best", "keep_best", "keep":
+		return "keep-best"
+	default:
+		return "reroll"
+	}
+}
+
 func normalizeCritiqueResult(textOut, fallbackPrompt string, targetScore int) map[string]any {
 	obj, ok := extractFirstJSONObject(textOut)
 	if !ok {
 		return map[string]any{
-			"passed":      false,
-			"score":       75,
-			"verdict":     limitText(textOut, 240),
-			"issues":      []string{},
-			"strengths":   []string{},
-			"tunedPrompt": textOut,
-			"prompt":      textOut,
-			"paramPatch":  map[string]any{},
+			"passed":             false,
+			"score":              75,
+			"defectBlocked":      false,
+			"criticalDefects":    []string{},
+			"strategy":           "reroll",
+			"editInstruction":    "",
+			"bestCandidateIndex": 0,
+			"verdict":            limitText(textOut, 240),
+			"issues":             []string{},
+			"strengths":          []string{},
+			"tunedPrompt":        textOut,
+			"prompt":             textOut,
+			"paramPatch":         map[string]any{},
 		}
 	}
 
@@ -849,9 +939,29 @@ func normalizeCritiqueResult(textOut, fallbackPrompt string, targetScore int) ma
 	if score > 100 {
 		score = 100
 	}
-	passed := rawPassed && score >= targetScore
+	criticalDefects := limitStringSlice(obj["criticalDefects"], 12, 300)
+	if len(criticalDefects) == 0 {
+		criticalDefects = limitStringSlice(obj["critical_defects"], 12, 300)
+	}
+	defectBlocked := len(criticalDefects) > 0
+	if defectBlocked {
+		if score > 70 {
+			score = 70
+		}
+		rawPassed = false
+	}
+	passed := !defectBlocked && rawPassed && score >= targetScore
 
-	verdict := limitText(strField(obj, "verdict"), 1000)
+	strategy := normalizeCritiqueStrategy(strField(obj, "strategy"))
+	editInstruction := multilineLimit(firstNonEmpty(strField(obj, "editInstruction"), strField(obj, "edit_instruction")), 2000)
+	bestCandidateIndex := intField(obj, "bestCandidateIndex", intField(obj, "best_candidate_index", 0))
+	if bestCandidateIndex < 0 {
+		bestCandidateIndex = 0
+	} else if bestCandidateIndex > 8 {
+		bestCandidateIndex = 8
+	}
+
+	verdict := limitText(firstNonEmpty(strField(obj, "verdict"), strField(obj, "summary")), 1000)
 	if verdict == "" {
 		if passed {
 			verdict = "Passed"
@@ -861,6 +971,7 @@ func normalizeCritiqueResult(textOut, fallbackPrompt string, targetScore int) ma
 	}
 	issues := limitStringSlice(obj["issues"], 20, 400)
 	strengths := limitStringSlice(obj["strengths"], 20, 400)
+	suggestions := limitStringSlice(obj["suggestions"], 20, 400)
 	tunedPrompt := firstNonEmpty(multilineLimit(obj["tunedPrompt"], PromptMaxLength), fallbackPrompt)
 
 	paramPatch := map[string]any{}
@@ -871,13 +982,19 @@ func normalizeCritiqueResult(textOut, fallbackPrompt string, targetScore int) ma
 	}
 
 	return map[string]any{
-		"passed":      passed,
-		"score":       score,
-		"verdict":     verdict,
-		"issues":      issues,
-		"strengths":   strengths,
-		"tunedPrompt": tunedPrompt,
-		"prompt":      tunedPrompt,
-		"paramPatch":  paramPatch,
+		"passed":             passed,
+		"score":              score,
+		"defectBlocked":      defectBlocked,
+		"criticalDefects":    criticalDefects,
+		"strategy":           strategy,
+		"editInstruction":    editInstruction,
+		"bestCandidateIndex": bestCandidateIndex,
+		"verdict":            verdict,
+		"issues":             issues,
+		"strengths":          strengths,
+		"suggestions":        suggestions,
+		"tunedPrompt":        tunedPrompt,
+		"prompt":             tunedPrompt,
+		"paramPatch":         paramPatch,
 	}
 }

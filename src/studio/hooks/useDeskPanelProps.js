@@ -93,6 +93,7 @@ export function buildDeskPanelProps({
     generationActionLabel, generationActionIcon, compactGenerationActionIcon, openRegenerateDialog,
     openBottomParamShelf, closeGenerationConfirm, confirmGenerationAction, adjustGenerationParams,
     handleGenerateAction, compareBeforeUrl, openCompareForResult, handleExtendResultToCanvas,
+    handleMaskResultToCanvas, handleLoadDemoProject,
     maskSourcePreview, maskSourceFile, selectedLibraryReferenceThumb, selectedLibraryReferenceFull,
     selectedLibraryReferenceFallback, selectedLibraryReferenceTitle, referenceSideCount,
     referenceSideLimit, composerRouteLabel, composerGenerationVisible, composerThreadHasContent,
@@ -255,7 +256,7 @@ export function buildDeskPanelProps({
     resultState: {
       hasPrimaryResult, videoResults, results, currentDownloadMeta, setPreviewVideo,
       setPreviewImage, handleShareResult, compareBeforeUrl, openCompareForResult,
-      handleExtendResultToCanvas, onCritiqueResult: autoTune?.critiqueResult
+      handleExtendResultToCanvas, handleMaskResultToCanvas, onCritiqueResult: autoTune?.critiqueResult
     }
   };
 
@@ -306,7 +307,7 @@ export function buildDeskPanelProps({
       singleResultCount: isVideoSingleMode ? videoResults.length : results.length,
       videoResults, currentDownloadMeta, setPreviewVideo, setPreviewImage,
       handleShareResult, results, compareBeforeUrl, openCompareForResult,
-      handleExtendResultToCanvas, onCritiqueResult: autoTune?.critiqueResult,
+      handleExtendResultToCanvas, handleMaskResultToCanvas, handleLoadDemoProject, onCritiqueResult: autoTune?.critiqueResult,
       onOpenInspiration: onOpenWorkspace ? () => onOpenWorkspace('inspiration') : undefined
     }
   };

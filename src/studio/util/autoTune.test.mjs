@@ -2,16 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   AUTO_TUNE_DEFAULT_CONFIG,
+  AUTO_TUNE_DEFECT_SCORE_CAP,
   AUTO_TUNE_PREFS_STORAGE_KEY,
   buildCritiqueRequirementsText,
   compressImageUrlForCritique,
   decideNextAutoRunStep,
+  isAutoTunePlateau,
   loadAutoTunePrefs,
   normalizeAutoTuneConfig,
   parseCritiqueResponse,
+  pickBestCritiqueRound,
   pickLatestCanvasContinuationNode,
-  saveAutoTunePrefs
+  saveAutoTunePrefs,
+  summarizeCritiqueHistory
 } from './autoTune.js';
+import { buildOfflineDemoProject } from './demoProject.js';
 
 test('normalizeAutoTuneConfig applies defaults and clamps bounds', () => {
   assert.deepEqual(normalizeAutoTuneConfig(), AUTO_TUNE_DEFAULT_CONFIG);
@@ -289,7 +294,11 @@ test('loadAutoTunePrefs and saveAutoTunePrefs persist preferences while keeping 
       maxRounds: 3,
       targetScore: 85,
       focusTags: [],
-      autoApplyQuality: true
+      autoApplyQuality: true,
+      allowImageEdit: true,
+      stopOnPlateau: true,
+      initialCandidates: 1,
+      backgroundExecution: true
     });
   } finally {
     globalThis.localStorage = prevStorage;
@@ -359,4 +368,128 @@ test('compressImageUrlForCritique prefers protected persistedUrl over stale unmo
     globalThis.Image = prevImage;
     globalThis.URL = prevUrl;
   }
+});
+
+test('Auto-Tune v2 Hard Defect Gate caps score and blocks passing when criticalDefects are present', () => {
+  const inflated = parseCritiqueResponse({
+    score: 94,
+    passed: true,
+    criticalDefects: ['Garbled headline text on poster', 'Six fingers on right hand'],
+    strategy: 'image-edit',
+    editInstruction: 'Fix the right hand to have five natural fingers and rewrite headline as CRAFT STUDIO',
+    visionUsed: true,
+    tunedPrompt: 'clean poster with crisp CRAFT STUDIO typography'
+  }, { targetScore: 85 });
+
+  assert.equal(inflated.passed, false);
+  assert.equal(inflated.defectBlocked, true);
+  assert.equal(inflated.score, AUTO_TUNE_DEFECT_SCORE_CAP);
+  assert.equal(inflated.strategy, 'image-edit');
+  assert.equal(inflated.criticalDefects.length, 2);
+
+  const step = decideNextAutoRunStep({
+    mode: 'auto-tune',
+    round: 1,
+    maxRounds: 4,
+    targetScore: 85,
+    critique: { ...inflated, imageUrl: '/studio-api/history/r1/assets/0.png' },
+    basePrompt: 'poster',
+    allowImageEdit: true
+  });
+  assert.equal(step.action, 'continue');
+  assert.equal(step.strategy, 'image-edit');
+  assert.equal(step.sourceImageUrl, '/studio-api/history/r1/assets/0.png');
+  assert.match(step.nextPrompt, /five natural fingers/);
+});
+
+test('Auto-Tune v2 pickBestCritiqueRound prefers zero critical defects over higher raw score and tracks anti-regression', () => {
+  const r1 = { round: 1, score: 82, criticalDefects: [], imageUrl: '/r1.png' };
+  const r2 = { round: 2, score: 70, criticalDefects: ['Extra limb'], imageUrl: '/r2.png' };
+  const r3 = { round: 3, score: 79, criticalDefects: [], imageUrl: '/r3.png' };
+
+  const best = pickBestCritiqueRound([r1, r2, r3]);
+  assert.equal(best?.round, 1);
+  assert.equal(best?.imageUrl, '/r1.png');
+
+  const stepFromDegraded = decideNextAutoRunStep({
+    mode: 'auto-tune',
+    round: 3,
+    maxRounds: 5,
+    targetScore: 90,
+    critique: {
+      round: 3,
+      score: 79,
+      passed: false,
+      criticalDefects: [],
+      strategy: 'image-edit',
+      editInstruction: 'Sharpen specular reflections',
+      imageUrl: '/r3.png'
+    },
+    history: [r1, r2, r3],
+    basePrompt: 'luxury watch',
+    allowImageEdit: true,
+    stopOnPlateau: false
+  });
+  assert.equal(stepFromDegraded.action, 'continue');
+  assert.equal(stepFromDegraded.strategy, 'image-edit');
+  assert.equal(stepFromDegraded.sourceImageUrl, '/r1.png');
+  assert.equal(stepFromDegraded.sourceRound, 1);
+});
+
+test('Auto-Tune v2 plateau detector stops early after consecutive non-improving rounds', () => {
+  const flatHistory = [
+    { round: 1, score: 78, criticalDefects: [] },
+    { round: 2, score: 79, criticalDefects: [] },
+    { round: 3, score: 78, criticalDefects: [] }
+  ];
+  assert.equal(isAutoTunePlateau(flatHistory), true);
+
+  const improvingByDefectFix = [
+    { round: 1, score: 70, criticalDefects: ['Bad hand', 'Typo'] },
+    { round: 2, score: 70, criticalDefects: ['Typo'] },
+    { round: 3, score: 70, criticalDefects: [] }
+  ];
+  assert.equal(isAutoTunePlateau(improvingByDefectFix), false);
+
+  const step = decideNextAutoRunStep({
+    mode: 'auto-tune',
+    round: 3,
+    maxRounds: 6,
+    targetScore: 90,
+    critique: { round: 3, score: 78, passed: false, criticalDefects: [], tunedPrompt: 'retry' },
+    history: flatHistory,
+    basePrompt: 'watch',
+    stopOnPlateau: true
+  });
+  assert.equal(step.action, 'stop');
+  assert.equal(step.reason, 'plateau');
+  assert.equal(step.bestRound?.round, 2);
+});
+
+test('Auto-Tune v2 summarizeCritiqueHistory and visionUsed fallback preserve critical metadata', () => {
+  const parsed = parseCritiqueResponse({ score: 80, passed: false, visionUsed: false, bestCandidateIndex: 2, summary: 'Text only' });
+  assert.equal(parsed.visionUsed, false);
+  assert.equal(parsed.bestCandidateIndex, 2);
+
+  const summary = summarizeCritiqueHistory([
+    { round: 1, score: 65, passed: false, strategy: 'image-edit', criticalDefects: ['Typo'], issues: ['Dim'], summary: 'Fix text' }
+  ]);
+  assert.equal(summary.length, 1);
+  assert.equal(summary[0].strategy, 'image-edit');
+  assert.deepEqual(summary[0].criticalDefects, ['Typo']);
+});
+
+test('buildOfflineDemoProject builds cohesive 3-round Auto-Tune v2 & lineage demo without API calls', () => {
+  const demo = buildOfflineDemoProject();
+  assert.equal(demo.results.length, 3);
+  assert.equal(demo.canvasNodes.length, 3);
+  assert.equal(demo.canvasNodes[1].parentId, demo.canvasNodes[0].id);
+  assert.equal(demo.canvasNodes[2].parentId, demo.canvasNodes[1].id);
+  assert.equal(demo.critiqueHistory.length, 3);
+  assert.equal(demo.critiqueHistory[0].defectBlocked, true);
+  assert.equal(demo.critiqueHistory[0].strategy, 'image-edit');
+  assert.equal(demo.critiqueHistory[0].criticalDefects.length, 2);
+  assert.equal(demo.critiqueHistory[2].passed, true);
+  assert.equal(demo.critiqueHistory[2].score, 93);
+  assert.match(demo.prompt, /brutalist concrete gallery atrium/i);
 });

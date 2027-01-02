@@ -63,7 +63,17 @@ Choose the fastest path for your machine — no external database or GPU setup n
 2. Open `http://localhost:8080/studio/` in your browser.
 3. Choose a provider preset in the onboarding dialog (or click **Skip for now** to explore the Inspiration Gallery first).
 
-> Want to try it before installing? Visit the public demo at **[studio.ohlao.cfd](https://studio.ohlao.cfd)** — guests can browse curated presets or test directly with their own API key (BYOK, never stored on the server).
+> Want to try it before installing? Visit the public demo at **[studio.ohlao.cfd](https://studio.ohlao.cfd)** — click **Load demo project** on the stage to explore a 3-round AI Auto-Tune critique timeline & Infinite Canvas lineage offline, browse curated presets, or test directly with your own API key (BYOK, never stored on the server).
+
+---
+
+## Autonomous Self-Healing Loop (Auto-Tune v2)
+
+Enable **AI Auto-Tune** to let CraftStudio inspect every generated image with an independent Vision LLM and automatically repair errors until it meets your quality bar:
+
+- **Hard Defect Gate**: Fatal visual defects (garbled text, extra/deformed hands, missing subjects, unwanted watermarks) force `passed = false` and cap scores at `70`, preventing score inflation from passing broken outputs.
+- **Smart Reroll vs. Targeted Image-Edit**: When composition and lighting are strong and only local defects remain, Auto-Tune automatically attaches the best round's image and dispatches `/v1/images/edits` with a targeted `editInstruction` instead of starting over.
+- **Best-of-N, Plateau Stop & Server Background Runs**: Tracks prior round history to stop oscillating, picks the strongest round via interactive `R1 → R2 → R3★` pills, supports Round-1 multi-candidate screening (`1 / 2 / 4`), warns explicitly when a critique model lacks vision input, and runs persistently on the Go server (`/studio-api/auto-tune/runs`) so refreshing your browser never interrupts a loop.
 
 ---
 

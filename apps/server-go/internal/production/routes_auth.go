@@ -127,6 +127,17 @@ func isGuestBYOKAllowedRoute(method string, parts []string) bool {
 			return method == http.MethodGet || method == http.MethodDelete
 		}
 		return false
+	case "auto-tune":
+		if len(parts) == 3 && parts[2] == "runs" {
+			return method == http.MethodGet || method == http.MethodPost
+		}
+		if len(parts) == 4 && parts[2] == "runs" {
+			return method == http.MethodGet || method == http.MethodDelete
+		}
+		if len(parts) == 5 && parts[2] == "runs" && parts[4] == "cancel" {
+			return method == http.MethodPost
+		}
+		return false
 	case "history":
 		return method == http.MethodGet && len(parts) == 5 && parts[3] == "assets"
 	default:

@@ -74,7 +74,7 @@ export function SingleGenerationWorkspace({
   const {
     hasPrimaryResult, singleResultCount, videoResults, currentDownloadMeta,
     setPreviewVideo, setPreviewImage, handleShareResult, results, compareBeforeUrl,
-    openCompareForResult, handleExtendResultToCanvas, onCritiqueResult, onOpenInspiration
+    openCompareForResult, handleExtendResultToCanvas, handleMaskResultToCanvas, handleLoadDemoProject, onCritiqueResult, onOpenInspiration
   } = resultState;
   const activeProviderNeedsConfig = providerSettings.apiKeySource === 'manual'
     && !String(providerSettings.manualGatewayBaseUrl || '').trim();
@@ -115,6 +115,7 @@ export function SingleGenerationWorkspace({
         return { id: item.id, title: t(item.titleKey, item.fallbackTitle), preview: compact(fullPrompt, 42), prompt: fullPrompt };
       }),
       onApplyStarter: (nextPrompt) => setPrompt(nextPrompt),
+      onLoadDemoProject: handleLoadDemoProject,
       onOpenInspiration
     };
 
@@ -601,6 +602,7 @@ export function SingleGenerationWorkspace({
                 compareAvailable={Boolean(compareBeforeUrl)}
                 onCompare={openCompareForResult}
                 onExtendToCanvas={handleExtendResultToCanvas}
+                onMaskInpaint={handleMaskResultToCanvas}
                 onCritique={!isVideoSingleMode ? onCritiqueResult : undefined}
                 critiquing={Boolean(autoTune?.isCritiquing ?? autoTune?.critiquing)}
                 onPreview={(url, index) => setPreviewImage({ url, index })}

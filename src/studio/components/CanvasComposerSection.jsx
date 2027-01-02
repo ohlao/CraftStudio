@@ -55,7 +55,7 @@ export function CanvasComposerSection({
   const {
     hasPrimaryResult, videoResults, results, currentDownloadMeta, setPreviewVideo,
     setPreviewImage, handleShareResult, compareBeforeUrl, openCompareForResult,
-    handleExtendResultToCanvas, onCritiqueResult
+    handleExtendResultToCanvas, handleMaskResultToCanvas, onCritiqueResult
   } = resultState;
   return (
     <>
@@ -75,6 +75,7 @@ export function CanvasComposerSection({
             compareAvailable={Boolean(compareBeforeUrl)}
             onCompare={openCompareForResult}
             onExtendToCanvas={handleExtendResultToCanvas}
+            onMaskInpaint={handleMaskResultToCanvas}
             onCritique={onCritiqueResult}
             critiquing={Boolean(autoTune?.isCritiquing ?? autoTune?.critiquing)}
             onPreview={(url, index) => setPreviewImage({ url, index })}

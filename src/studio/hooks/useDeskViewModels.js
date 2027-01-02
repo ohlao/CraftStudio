@@ -22,6 +22,7 @@ import { CURRENT_PROJECT_QUEUE_STATUSES, activeGenerationQueueCount } from '../u
 import { IMAGE_REFERENCE_LIMIT, createReferenceItem, supportedReferenceFiles } from '../util/reference.js';
 import { templatePreviewImage, templateReferenceFullImage, templateReferenceThumb, templateThumbnail } from '../util/templates.js';
 import { pushStudioToast } from '../util/toastBus.js';
+import { buildOfflineDemoProject } from '../util/demoProject.js';
 
 /**
  * Builds memoized canvas/composer/overlay view-models and interaction handlers
@@ -61,7 +62,7 @@ export function useDeskViewModels({
     videoFps, setVideoFps, videoMotion, setVideoMotion, videoStyle, setVideoStyle,
     videoQuality, setVideoQuality, negativePrompt, setNegativePrompt,
     videoReferenceFiles, videoReferencePreviews, status, setStatus, message, setMessage,
-    results, videoResults, videoTask, previewImage, setPreviewImage, previewVideo, setPreviewVideo,
+    results, setResults, videoResults, videoTask, previewImage, setPreviewImage, previewVideo, setPreviewVideo,
     progress, timing, composerNow, promptSuggestion, setPromptSuggestion, assistantMessages, activeRecipeId, caseResolving,
     referenceItems, setReferenceItems, referencePreviews, referenceDropActive, setReferenceDropActive,
     videoDropActive, setVideoDropActive, maskExportUrl, setMaskExportUrl,
@@ -72,7 +73,7 @@ export function useDeskViewModels({
     commandPaletteOpen, setCommandPaletteOpen, compareState, setCompareState,
     detectedPngMeta, setDetectedPngMeta, consistencyAnchors, setConsistencyAnchors,
     composerThreadRef, maskEditorRef, canvasNodesRef, generationRef, generationQueue,
-    canvasView, canvasViewport, canvasNodes, canvasEdges, canvasLinkPreview,
+    canvasView, canvasViewport, canvasNodes, setCanvasNodes, canvasEdges, canvasLinkPreview,
     selectedCanvasNodeId, setSelectedCanvasNodeId, canvasLinkDraft, childNodeIds, parentNodeIds,
     linkedNodeIds, selectedCanvasNode, canvasEditorNodeId, canvasEditorPrompt,
     setCanvasEditorPrompt, canvasEditorMode, usesPlatformProvider, currentImageProvider,
@@ -241,7 +242,23 @@ export function useDeskViewModels({
       else onOpenSettings();
       return;
     }
-    enqueueIndependentImageBatch(task);
+    if (!task?.fromAutoTune && autoTune?.shouldStartServerRun?.(task)) {
+      Promise.resolve(autoTune.startServerAutoTuneRun(task))
+        .then((handled) => {
+          if (!handled) {
+            const localTask = autoTune?.initialCandidates > 1
+              ? { ...task, count: autoTune.initialCandidates }
+              : task;
+            enqueueIndependentImageBatch(localTask);
+          }
+        })
+        .catch(() => enqueueIndependentImageBatch(task));
+      return;
+    }
+    const nextTask = (!task?.fromAutoTune && autoTune?.mode === 'auto-tune' && autoTune?.initialCandidates > 1)
+      ? { ...task, count: autoTune.initialCandidates }
+      : task;
+    enqueueIndependentImageBatch(nextTask);
   };
   const confirmGenerationAction = () => {
     const task = generationConfirmTask;
@@ -288,12 +305,56 @@ export function useDeskViewModels({
       const file = await imageUrlToFile(displayResultUrl(url), `extend-${index + 1}.png`);
       setReferenceItems([createReferenceItem(file, 'identity')]);
       setMode('edit');
-      updateLayoutSections({ flowMode: 'canvas', references: true, bottomComposer: true, composerFolded: false });
+      updateLayoutSections({ flowMode: 'canvas', workflowView: 'canvas', references: true, bottomComposer: true, composerFolded: false });
       setStatus('success');
       setMessage(t('canvas.extendedToCanvas', '已将生成结果推回画布并设为参考图，可直接继续修改。'));
     } catch {
-      updateLayoutSections({ flowMode: 'canvas', bottomComposer: true, composerFolded: false });
+      updateLayoutSections({ flowMode: 'canvas', workflowView: 'canvas', bottomComposer: true, composerFolded: false });
     }
+  };
+  const handleMaskResultToCanvas = async (url, index = 0) => {
+    try {
+      const file = await imageUrlToFile(displayResultUrl(url), `mask-${index + 1}.png`);
+      setReferenceItems([createReferenceItem(file, 'identity')]);
+      setMode('mask');
+      updateLayoutSections({ flowMode: 'canvas', workflowView: 'canvas', references: true, bottomComposer: true, composerFolded: false });
+      setStatus('success');
+      setMessage(t('canvas.maskedToCanvas', '已切入局部重绘模式，在右侧画布涂抹需要修改的区域即可。'));
+    } catch {
+      setMode('mask');
+      updateLayoutSections({ flowMode: 'canvas', workflowView: 'canvas', references: true, bottomComposer: true, composerFolded: false });
+    }
+  };
+  const handleLoadDemoProject = () => {
+    const prevPrompt = prompt;
+    const prevResults = results;
+    const prevNodes = canvasNodes;
+    const demo = buildOfflineDemoProject({ t });
+    setPrompt?.(demo.prompt);
+    setResults?.(demo.results);
+    setCanvasNodes?.(demo.canvasNodes);
+    setSelectedCanvasNodeId?.(demo.selectedCanvasNodeId);
+    autoTune?.hydrateDemoCritique?.({
+      history: demo.critiqueHistory,
+      phase: 'converged',
+      statusMessage: demo.statusMessage
+    });
+    const loadedMsg = t('single.demoProjectLoaded', '已加载离线示例工程（含 3 轮 AI 审片调优记录），可体验对比、调优卡片与无限画布。');
+    setStatus('success');
+    setMessage(loadedMsg);
+    pushStudioToast({
+      title: loadedMsg,
+      variant: 'success',
+      action: {
+        label: t('toast.undo', '撤销'),
+        onClick: () => {
+          setPrompt?.(prevPrompt);
+          setResults?.(prevResults);
+          setCanvasNodes?.(prevNodes);
+          autoTune?.dismissCritique?.();
+        }
+      }
+    });
   };
   const switchWorkbenchMode = (nextWorkspace) => {
     if (nextWorkspace === activeWorkspace) return;
@@ -578,6 +639,8 @@ export function useDeskViewModels({
       compareBeforeUrl,
       openCompareForResult,
       handleExtendResultToCanvas,
+      handleMaskResultToCanvas,
+      handleLoadDemoProject,
       maskSourcePreview,
       maskSourceFile,
       selectedLibraryReferenceThumb,

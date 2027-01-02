@@ -1,5 +1,16 @@
 ﻿# Release Notes
 
+## 27.1.4
+
+### Highlights
+
+- **Auto-Tune v2 Autonomous Self-Healing Generation Loop**:
+  - **Hard Defect Gate (`criticalDefects[]`)**: Fatal visual defects (misspelled text, deformed hands/limbs, broken anatomy, missing core subjects, stray watermarks) now block passing and cap scores at `70` so optimistic VLM scores never auto-approve flawed outputs.
+  - **Smart Reroll vs. Targeted Image-Edit Branching**: Instead of blindly regenerating from scratch, Auto-Tune chooses between full prompt `reroll` and targeted `image-edit` (`/v1/images/edits` anchored on `bestRound` with `editInstruction`) when layout and composition are already strong.
+  - **Anti-Oscillation History, Best-of-N, Plateau Stop & Vision Fallback Notice**: Feeds prior round diagnostics back to the VLM critic, selects the defect-free highest-scoring `bestRound` via interactive `R1 → R2 → R3★` pills, stops early on score plateaus, supports Round-1 multi-candidate screening (`1 / 2 / 4`), and explicitly warns if the critique model fell back to text-only evaluation (`visionUsed: false`).
+  - **Go Server-Side Persistent Background Execution**: New `/studio-api/auto-tune/runs` endpoints + SSE `auto_tune` streaming run the multi-round generate → critique → refine state machine on the Go server (`auto-tune-runs.json`, zero API secrets written to disk) so loops survive browser reloads and tab closes.
+- **One-Click Offline Demo Project & Single-Studio Mask Inpaint**: Visitors without an API key can click **Load demo project** on the empty stage to explore a complete 3-round Auto-Tune v2 timeline + 3-node Infinite Canvas lineage graph offline; creators in Single Studio can jump directly from any generated output into Canvas **Mask inpaint** in one click.
+
 ## 27.1.3
 
 ### Highlights

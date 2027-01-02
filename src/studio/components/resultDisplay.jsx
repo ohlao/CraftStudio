@@ -1,5 +1,5 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Columns2, Download, ImageIcon, LoaderCircle, Share2, Sparkles, Video, WandSparkles } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Columns2, Download, ImageIcon, Layers, LoaderCircle, Paintbrush, Share2, Sparkles, Video, WandSparkles } from 'lucide-react';
 import {
   buildStudioDownloadFilename,
   resultExtension,
@@ -86,12 +86,22 @@ function EmptyStageShowcase({ isVideo = false, stageContext, t }) {
           </div>
         </div>
       ) : null}
-      {stageContext?.onOpenInspiration ? (
-        <button type="button" className="emptyStageExploreBtn" onClick={stageContext.onOpenInspiration}>
-          <Sparkles size={14} />
-          <span>{t('single.browseInspiration', '浏览灵感广场')}</span>
-          <ArrowUpRight size={14} />
-        </button>
+      {(stageContext?.onLoadDemoProject || stageContext?.onOpenInspiration) ? (
+        <div className="emptyStageFooterActions">
+          {stageContext?.onLoadDemoProject ? (
+            <button type="button" className="emptyStageExploreBtn" onClick={stageContext.onLoadDemoProject}>
+              <Layers size={14} />
+              <span>{t('single.tryDemoProject', '加载示例工程')}</span>
+            </button>
+          ) : null}
+          {stageContext?.onOpenInspiration ? (
+            <button type="button" className="emptyStageExploreBtn" onClick={stageContext.onOpenInspiration}>
+              <Sparkles size={14} />
+              <span>{t('single.browseInspiration', '浏览灵感广场')}</span>
+              <ArrowUpRight size={14} />
+            </button>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );
@@ -108,6 +118,7 @@ export const ResultGrid = memo(function ResultGrid({
   compareAvailable = false,
   onCompare,
   onExtendToCanvas,
+  onMaskInpaint,
   onCritique,
   critiquing = false,
   embedPngMetadataEnabled = true,
@@ -218,6 +229,20 @@ export const ResultGrid = memo(function ResultGrid({
                   title={t('compare.title', '前后对比')}
                 >
                   <Columns2 size={16} />
+                </button>
+              ) : null}
+              {onMaskInpaint ? (
+                <button
+                  type="button"
+                  className="resultActionButton"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onMaskInpaint(url, index, meta);
+                  }}
+                  aria-label={t('canvas.maskInpaintResult', '局部涂抹重绘')}
+                  title={t('canvas.maskInpaintResult', '局部涂抹重绘')}
+                >
+                  <Paintbrush size={16} />
                 </button>
               ) : null}
               {onExtendToCanvas ? (

@@ -36,6 +36,7 @@ type Server struct {
 	authStore  *sqliteauth.Store
 	store      *UserStore
 	gen        *GenerationManager
+	autoTune   *AutoTuneManager
 	httpClient *http.Client
 
 	ipLimiter      *sqliteauth.FailureLimiter
@@ -108,6 +109,8 @@ func NewServer(cfg Config) *Server {
 
 	s.gen = NewGenerationManager(s.cfg, s.store, s.authStore)
 	s.gen.RecoverInterruptedJobs()
+	s.autoTune = NewAutoTuneManager(s)
+	s.autoTune.RecoverInterruptedRuns()
 	if cfg.AuthMode == "standalone" {
 		go s.cleanupExpiredGuestSessions(24 * time.Hour)
 	}
@@ -124,12 +127,18 @@ func (s *Server) AuthStore() *sqliteauth.Store {
 
 // BeginShutdown closes active SSE streams and cancels active generation workers before HTTP Shutdown.
 func (s *Server) BeginShutdown() {
+	if s.autoTune != nil {
+		s.autoTune.BeginShutdown()
+	}
 	if s.gen != nil {
 		s.gen.BeginShutdown()
 	}
 }
 
 func (s *Server) Close() error {
+	if s.autoTune != nil {
+		s.autoTune.Close()
+	}
 	if s.gen != nil {
 		s.gen.Close()
 	}
@@ -189,7 +198,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch parts[1] {
-	case "gateway", "auth", "history", "session", "generation-jobs", "model-sync", "prompt", "library", "library-assets", "community-prompts", "prompt-presets", "video-inspirations", "backup", "agent":
+	case "gateway", "auth", "history", "session", "generation-jobs", "auto-tune", "model-sync", "prompt", "library", "library-assets", "community-prompts", "prompt-presets", "video-inspirations", "backup", "agent":
 	default:
 		writeJSONError(w, http.StatusNotFound, "NOT_FOUND", "")
 		return
@@ -350,6 +359,9 @@ func (s *Server) routeAPI(w http.ResponseWriter, r *http.Request, parts []string
 	if handled, err := s.handleGenerationJobsRoute(w, r, parts, auth, isStream); handled {
 		return err
 	}
+	if handled, err := s.handleAutoTuneRoute(w, r, parts, auth); handled {
+		return err
+	}
 	if handled, err := s.handleLibraryAndCommunityRoutes(w, r, parts, auth); handled {
 		return err
 	}
@@ -417,6 +429,7 @@ func (s *Server) handleAgentContext(w http.ResponseWriter, r *http.Request, auth
 			"agentContext":         "/studio-api/agent/context",
 			"generationJobs":       "/studio-api/generation-jobs",
 			"generationJobsStream": "/studio-api/generation-jobs/stream",
+			"autoTuneRuns":         "/studio-api/auto-tune/runs",
 			"reversePrompt":        "/studio-api/prompt/reverse",
 			"critiquePrompt":       "/studio-api/prompt/critique",
 			"library":              "/studio-api/library",

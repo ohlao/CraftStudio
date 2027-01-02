@@ -2079,11 +2079,26 @@ function isValidCritiqueImageInput(rawImage) {
   }
 }
 
-function buildCritiqueMessages({ prompt, generationPrompt, requirements, paramCtx, language, targetScore, round, maxRounds, rawImage }) {
+function formatCritiqueHistoryContext(history) {
+  if (!Array.isArray(history) || !history.length) return '';
+  return history.slice(-6).map((item) => {
+    if (!item || typeof item !== 'object') return '';
+    const round = Math.max(1, Number(item.round) || 1);
+    const score = Number.isFinite(Number(item.score)) ? Math.round(Number(item.score)) : 0;
+    const strategy = text(item.strategy, 30) || 'reroll';
+    const defects = Array.isArray(item.criticalDefects) ? item.criticalDefects.map((v) => text(v, 160)).filter(Boolean).slice(0, 4) : [];
+    const issues = Array.isArray(item.issues) ? item.issues.map((v) => text(v, 160)).filter(Boolean).slice(0, 4) : [];
+    return `R${round}: score=${score}, strategy=${strategy}, criticalDefects=[${defects.join('; ')}], issues=[${issues.join('; ')}]`;
+  }).filter(Boolean).join('\n');
+}
+
+function buildCritiqueMessages({ prompt, generationPrompt, requirements, historyCtx = '', paramCtx, language, targetScore, round, maxRounds, rawImage, candidateImages = [] }) {
   const isEn = String(language || '').trim().toLowerCase().startsWith('en');
+  const hasMulti = Array.isArray(candidateImages) && candidateImages.length > 1;
+  const schemaTail = hasMulti ? ',"bestCandidateIndex":number}' : '}';
   const systemPrompt = isEn
-    ? 'You are a strict AI visual critic and image-generation prompt tuner. Evaluate the generated image (if attached) or prompt consistency strictly against the Original Intent, Generation Prompt, and Acceptance Requirements. Output ONLY a single valid raw JSON object with no markdown fences or extra text. Schema: {"passed":bool,"score":number,"verdict":string,"issues":[string],"strengths":[string],"tunedPrompt":string,"paramPatch":{"quality"?:string}}. score must be an integer 0-100; passed is true ONLY when there are no notable defects and score >= targetScore; tunedPrompt must preserve the core creative intent while fixing every identified issue as a complete ready-to-generate prompt; return {} for paramPatch if no parameter change is needed.'
-    : '你是严谨的 AI 视觉审片与图像生成提示词调优专家。请严格对照用户原始意图（Original Intent）、当前生成提示词（Generation Prompt）与验收标准（Requirements），评估当前生成图像（若提供）或提示词本身的质量与一致性。你必须且仅输出一个纯 JSON 对象，禁止输出任何 Markdown 围栏、解释或额外文本。JSON 结构必须为：{"passed":bool,"score":number,"verdict":string,"issues":[string],"strengths":[string],"tunedPrompt":string,"paramPatch":{"quality"?:string}}其中 score 为 0-100 整数；仅当画面/提示词无明显缺陷且 score >= targetScore 时 passed 才为 true；verdict、issues、strengths 使用简体中文；tunedPrompt 必须保留核心创作意图，针对 issues 进行精准修复与强化，输出可直接用于下一轮生成的完整提示词；若无需调整生成参数，paramPatch 传 {}。';
+    ? `You are a strict AI visual defect inspector and image-generation prompt tuner. Evaluate the generated image(s) (if attached) or prompt consistency strictly against the Original Intent, Generation Prompt, and Acceptance Requirements. Output ONLY a single valid raw JSON object with no markdown fences or extra text. Schema: {"passed":bool,"score":number,"criticalDefects":[string],"strategy":"reroll"|"image-edit","editInstruction":string,"verdict":string,"issues":[string],"strengths":[string],"tunedPrompt":string,"paramPatch":{"quality"?:string}${schemaTail}. score must be an integer 0-100; criticalDefects lists fatal defects (garbled/misspelled text, deformed hands/extra limbs, broken anatomy, missing subject, unwanted watermarks; [] if none); passed is true ONLY when criticalDefects is empty AND score >= targetScore; set strategy="image-edit" with concrete editInstruction when layout/subject is solid and only local defects need fixing, else "reroll"; tunedPrompt must preserve the core creative intent while fixing every identified issue as a complete ready-to-generate prompt; return {} for paramPatch if no parameter change is needed.`
+    : `你是严谨的 AI 视觉硬伤质检官与图像生成提示词调优专家。请严格对照用户原始意图（Original Intent）、当前生成提示词（Generation Prompt）与验收标准（Requirements），评估当前生成图像（若提供）或提示词本身的质量与一致性。你必须且仅输出一个纯 JSON 对象，禁止输出任何 Markdown 围栏、解释或额外文本。JSON 结构必须为：{"passed":bool,"score":number,"criticalDefects":[string],"strategy":"reroll"|"image-edit","editInstruction":string,"verdict":string,"issues":[string],"strengths":[string],"tunedPrompt":string,"paramPatch":{"quality"?:string}${schemaTail}其中 score 为 0-100 整数；criticalDefects 列出致命硬伤（错字/乱码、多指/畸手、肢体错位、缺失主体、意外水印边框等，无硬伤传 []）；仅当 criticalDefects 为空且 score >= targetScore 时 passed 才为 true；strategy 在构图主体良好仅需局部修补时传 "image-edit" 并填写精准 editInstruction，否则传 "reroll"；verdict、criticalDefects、issues、strengths 使用简体中文；tunedPrompt 必须保留核心创作意图，针对问题进行精准修复，输出可直接用于下一轮生成的完整提示词；若无需调整生成参数，paramPatch 传 {}。`;
 
   const parts = [
     `Evaluation context: round=${round}/${maxRounds}, targetScore=${targetScore}`,
@@ -2095,6 +2110,9 @@ function buildCritiqueMessages({ prompt, generationPrompt, requirements, paramCt
   if (requirements) {
     parts.push(`Acceptance requirements:\n${requirements}`);
   }
+  if (historyCtx) {
+    parts.push(`Previous rounds (avoid oscillating or repeating failed fixes):\n${historyCtx}`);
+  }
   if (paramCtx) {
     parts.push(paramCtx);
   }
@@ -2103,18 +2121,21 @@ function buildCritiqueMessages({ prompt, generationPrompt, requirements, paramCt
     { role: 'system', content: systemPrompt },
     { role: 'user', content: userText }
   ];
-  if (!rawImage) {
+  if (!hasMulti && !rawImage) {
     return { multimodal: textOnly, textOnly };
+  }
+  const contentParts = [{ type: 'text', text: userText }];
+  if (hasMulti) {
+    candidateImages.forEach((imgUrl, idx) => {
+      contentParts.push({ type: 'text', text: `Candidate #${idx + 1} (index=${idx}):` });
+      contentParts.push({ type: 'image_url', image_url: { url: imgUrl } });
+    });
+  } else {
+    contentParts.push({ type: 'image_url', image_url: { url: rawImage } });
   }
   const multimodal = [
     { role: 'system', content: systemPrompt },
-    {
-      role: 'user',
-      content: [
-        { type: 'text', text: userText },
-        { type: 'image_url', image_url: { url: rawImage } }
-      ]
-    }
+    { role: 'user', content: contentParts }
   ];
   return { multimodal, textOnly };
 }
@@ -2175,6 +2196,11 @@ function normalizeCritiqueResult(textOut, fallbackPrompt, targetScore) {
     return {
       passed: false,
       score: 75,
+      defectBlocked: false,
+      criticalDefects: [],
+      strategy: 'reroll',
+      editInstruction: '',
+      bestCandidateIndex: 0,
       verdict: text(textOut, 240),
       issues: [],
       strengths: [],
@@ -2183,14 +2209,26 @@ function normalizeCritiqueResult(textOut, fallbackPrompt, targetScore) {
       paramPatch: {}
     };
   }
+  const sanitizeList = (arr, limit = 20, maxLen = 400) => (
+    Array.isArray(arr) ? arr.map((item) => text(item, maxLen)).filter(Boolean).slice(0, limit) : []
+  );
+  const criticalDefects = sanitizeList(obj.criticalDefects || obj.critical_defects, 12, 300);
+  const defectBlocked = criticalDefects.length > 0;
   const rawPassed = obj.passed === true;
   const numScore = Number(obj.score);
-  const score = Number.isFinite(numScore)
+  let score = Number.isFinite(numScore)
     ? Math.min(100, Math.max(0, Math.round(numScore)))
     : (rawPassed ? targetScore : 75);
-  const passed = rawPassed && score >= targetScore;
-  const verdict = text(obj.verdict, 1000) || (passed ? 'Passed' : 'Needs refinement');
-  const sanitizeList = (arr) => (Array.isArray(arr) ? arr.map((item) => text(item, 400)).filter(Boolean).slice(0, 20) : []);
+  if (defectBlocked && score > 70) score = 70;
+  const passed = !defectBlocked && rawPassed && score >= targetScore;
+  const rawStrategy = text(obj.strategy, 30).toLowerCase();
+  const strategy = ['image-edit', 'image_edit', 'edit', 'inpaint', 'refine'].includes(rawStrategy)
+    ? 'image-edit'
+    : (['keep-best', 'keep_best', 'keep'].includes(rawStrategy) ? 'keep-best' : 'reroll');
+  const editInstruction = multilineText(obj.editInstruction || obj.edit_instruction || '', 2000);
+  const rawBestIdx = Number(obj.bestCandidateIndex ?? obj.best_candidate_index);
+  const bestCandidateIndex = Number.isFinite(rawBestIdx) && rawBestIdx >= 0 ? Math.min(8, Math.floor(rawBestIdx)) : 0;
+  const verdict = text(obj.verdict || obj.summary, 1000) || (passed ? 'Passed' : 'Needs refinement');
   const tunedPrompt = promptText(obj.tunedPrompt) || fallbackPrompt;
   const paramPatch = {};
   if (obj.paramPatch && typeof obj.paramPatch === 'object' && !Array.isArray(obj.paramPatch)) {
@@ -2200,9 +2238,15 @@ function normalizeCritiqueResult(textOut, fallbackPrompt, targetScore) {
   return {
     passed,
     score,
+    defectBlocked,
+    criticalDefects,
+    strategy,
+    editInstruction,
+    bestCandidateIndex,
     verdict,
     issues: sanitizeList(obj.issues),
     strengths: sanitizeList(obj.strengths),
+    suggestions: sanitizeList(obj.suggestions),
     tunedPrompt,
     prompt: tunedPrompt,
     paramPatch
@@ -2260,8 +2304,20 @@ async function handleStandalonePromptRoute(req, res, parts, auth) {
     if (rawImage && !isValidCritiqueImageInput(rawImage)) {
       return sendJson(res, 400, { ok: false, error: 'INVALID_IMAGE_URL' });
     }
+    const candidateImages = [];
+    if (Array.isArray(body.candidateImages)) {
+      for (const item of body.candidateImages.slice(0, 4)) {
+        const clean = String(item || '').trim();
+        if (!clean) continue;
+        if (!isValidCritiqueImageInput(clean)) {
+          return sendJson(res, 400, { ok: false, error: 'INVALID_IMAGE_URL' });
+        }
+        candidateImages.push(clean);
+      }
+    }
     const generationPrompt = promptText(body.generationPrompt);
     const requirements = multilineText(body.requirements, 2_000);
+    const historyCtx = formatCritiqueHistoryContext(body.history);
     const rawTargetScore = Number(body.targetScore);
     const targetScore = Number.isFinite(rawTargetScore) ? Math.min(98, Math.max(60, Math.round(rawTargetScore))) : 85;
     const rawRound = Number(body.round);
@@ -2274,15 +2330,17 @@ async function handleStandalonePromptRoute(req, res, parts, auth) {
       prompt,
       generationPrompt,
       requirements,
+      historyCtx,
       paramCtx,
       language,
       targetScore,
       round,
       maxRounds,
-      rawImage
+      rawImage: rawImage || candidateImages[0] || '',
+      candidateImages
     });
 
-    let visionUsed = Boolean(rawImage);
+    let visionUsed = Boolean(rawImage || candidateImages.length > 0);
     let result;
     try {
       result = await providerChatCompletion({

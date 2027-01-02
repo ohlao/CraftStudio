@@ -37,6 +37,15 @@ export const AutoTuneControlBar = memo(function AutoTuneControlBar({ autoTune, c
     toggleFocusTag,
     autoApplyQuality = true,
     setAutoApplyQuality,
+    allowImageEdit = true,
+    setAllowImageEdit,
+    stopOnPlateau = true,
+    setStopOnPlateau,
+    initialCandidates = 1,
+    setInitialCandidates,
+    backgroundExecution = true,
+    setBackgroundExecution,
+    serverBackgroundSupported = false,
     isLoopRunning = false,
     isCritiquing = false,
     currentRound = 0,
@@ -134,6 +143,15 @@ export const AutoTuneControlBar = memo(function AutoTuneControlBar({ autoTune, c
             setTargetScore={setTargetScore}
             autoApplyQuality={autoApplyQuality}
             setAutoApplyQuality={setAutoApplyQuality}
+            allowImageEdit={allowImageEdit}
+            setAllowImageEdit={setAllowImageEdit}
+            stopOnPlateau={stopOnPlateau}
+            setStopOnPlateau={setStopOnPlateau}
+            initialCandidates={initialCandidates}
+            setInitialCandidates={setInitialCandidates}
+            backgroundExecution={backgroundExecution}
+            setBackgroundExecution={setBackgroundExecution}
+            serverBackgroundSupported={serverBackgroundSupported}
             focusTags={focusTags}
             toggleFocusTag={toggleFocusTag}
             requirements={requirements}

@@ -19,7 +19,7 @@ export function createStudioHistoryClientClass({
 
     async request(path, options = {}) {
       const authHeaders = await studioAuthHeadersAsync(this.session);
-      const guestHeaders = standalone && !this.session?.accessToken && path.startsWith('/generation-jobs')
+      const guestHeaders = standalone && !this.session?.accessToken && (path.startsWith('/generation-jobs') || path.startsWith('/auto-tune'))
         ? studioGuestHeaders(this.session)
         : {};
       const response = await fetch(`${this.baseUrl}/studio-api${path}`, {
@@ -223,7 +223,34 @@ export function createStudioHistoryClientClass({
       };
     }
 
-    subscribeGenerationJobs({ sessionId = '', onJob, onSnapshot, onError, signal } = {}) {
+    async listAutoTuneRuns({ sessionId = '' } = {}) {
+      const query = sessionId ? `?sessionId=${encodeURIComponent(sessionId)}` : '';
+      const payload = await this.request(`/auto-tune/runs${query}`);
+      return Array.isArray(payload.runs) ? payload.runs : [];
+    }
+
+    async startAutoTuneRun(body = {}) {
+      const payload = await this.request('/auto-tune/runs', {
+        method: 'POST',
+        body: JSON.stringify(body)
+      });
+      return payload.run || null;
+    }
+
+    async getAutoTuneRun(runId) {
+      const payload = await this.request(`/auto-tune/runs/${encodeURIComponent(runId)}`);
+      return payload.run || null;
+    }
+
+    async cancelAutoTuneRun(runId) {
+      const payload = await this.request(`/auto-tune/runs/${encodeURIComponent(runId)}/cancel`, {
+        method: 'POST',
+        body: JSON.stringify({})
+      });
+      return payload.run || null;
+    }
+
+    subscribeGenerationJobs({ sessionId = '', onJob, onAutoTune, onSnapshot, onError, signal } = {}) {
       const controller = new AbortController();
       const onAbort = () => controller.abort();
       if (signal) {
@@ -265,6 +292,7 @@ export function createStudioHistoryClientClass({
               const parsed = JSON.parse(rawData);
               if (eventName === 'snapshot') onSnapshot?.(parsed);
               else if (eventName === 'job') onJob?.(parsed);
+              else if (eventName === 'auto_tune') onAutoTune?.(parsed);
             } catch {
               // Ignore keepalive or malformed event payload
             }

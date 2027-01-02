@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [27.1.4] - 2027-01-02
+
+### Added
+- **Auto-Tune v2 Self-Healing Critique Loop**:
+  - **Hard Defect Gate (`criticalDefects[]`)**: Separates fatal visual defects (garbled/misspelled text, extra/deformed hands/limbs, broken anatomy, missing core subject, watermarks) from subjective aesthetics; when any critical defect is found, forces `passed = false` and caps score at `70` across JS, Go, and Node runtimes.
+  - **Smart Reroll vs. Targeted Image-Edit Branching**: Critiques return `strategy` (`"image-edit"` vs `"reroll"`) and `editInstruction`; when layout and subject are solid and only local defects remain, Auto-Tune automatically attaches the best round's output as reference and dispatches `/v1/images/edits` instead of starting from scratch.
+  - **Anti-Regression Best-of-N, Plateau Stop & Multi-Candidate Round-1 Screening**: Passes prior round history to the VLM critic to prevent oscillation, tracks `bestRound` (fewest defects → highest score), stops early on consecutive non-improving plateaus, supports optional Round-1 multi-candidate screening (`1 / 2 / 4`), and surfaces an explicit warning banner whenever an upstream critique model falls back to text-only mode (`visionUsed: false`).
+  - **Go Server-Side Persistent Background Auto-Tune Engine**: Added `/studio-api/auto-tune/runs` (`GET`, `POST`, `GET /{id}`, `POST /{id}/cancel`, `DELETE /{id}` + SSE `auto_tune` events and `/studio-api/agent/context` discovery) executing the generate → critique → edit/reroll state machine in cancellable Go goroutines persisted to `auto-tune-runs.json` (zero API secrets stored on disk), surviving browser refreshes with Guest BYOK isolation.
+- **Built-In Offline Demo Project**: Added a one-click **Load demo project** action in the empty Single Studio stage that hydrates 3 cohesive architectural renders, a 3-node Infinite Canvas parent-child lineage graph, and a 3-round Auto-Tune v2 critique timeline (`R1 68 [Hard Defect Gate] → R2 84 [Image Edit] → R3 93★`) with zero API calls.
+- **Single-Studio One-Click Mask Inpaint**: Added a dedicated Brush/Mask button to the unified darkroom result pill to convert the generated image into a reference and jump straight into Infinite Canvas Mask Inpaint mode.
+
+### Changed
+- **Clean Catalog Metadata**: Updated the stale repository metadata URL in `public/cases.json` to `https://github.com/ohlao/CraftStudio`.
+- **Direct Canvas View on Extend & Mask**: Clicking **Send back to canvas** or **Mask inpaint** now lands directly on Infinite Canvas (`workflowView: 'canvas'`) with the right context panel open.
+
 ## [27.1.3] - 2027-01-01
 
 ### Fixed
@@ -460,7 +475,8 @@ Platform suppliers require administrator configuration and publication. This rel
 - Added the local development proxy `VITE_DEV_SUB2API_PROXY_TARGET` for real upstream testing.
 - Reworked image/video workspaces, template library, inspiration plaza, history records, deployment docs, acknowledgements, and asset-library protection notes.
 
-[Unreleased]: https://github.com/ohlao/CraftStudio/compare/v27.1.3...HEAD
+[Unreleased]: https://github.com/ohlao/CraftStudio/compare/v27.1.4...HEAD
+[27.1.4]: https://github.com/ohlao/CraftStudio/compare/v27.1.3...v27.1.4
 [27.1.3]: https://github.com/ohlao/CraftStudio/compare/v27.1.2...v27.1.3
 [27.1.2]: https://github.com/ohlao/CraftStudio/compare/v27.1.1...v27.1.2
 [27.1.1]: https://github.com/ohlao/CraftStudio/compare/v1.0.53...v27.1.1

@@ -308,8 +308,11 @@ export function createPromptAssistantMethods({
       apiKey,
       imageDataUrl = '',
       imageUrl = '',
+      candidateImages = [],
       prompt = '',
+      generationPrompt = '',
       requirements = '',
+      history = [],
       targetScore = 85,
       round = 1,
       maxRounds = 3,
@@ -323,7 +326,11 @@ export function createPromptAssistantMethods({
       signal
     } = {}) {
       if (this.providerSettings.apiKeySource === 'platform') throw new Error('PLATFORM_PROMPT_UNSUPPORTED');
-      const resolvedImage = String(imageDataUrl || imageUrl || '').trim();
+      const cleanCandidates = (Array.isArray(candidateImages) ? candidateImages : [])
+        .map((item) => String(item || '').trim())
+        .filter(Boolean)
+        .slice(0, 4);
+      const resolvedImage = String(imageDataUrl || imageUrl || cleanCandidates[0] || '').trim();
       if (!resolvedImage) throw new Error('IMAGE_REQUIRED');
       const isEn = isEnglishLocale(language);
 
@@ -335,8 +342,11 @@ export function createPromptAssistantMethods({
           body: JSON.stringify({
             imageDataUrl: imageDataUrl || '',
             imageUrl: imageUrl || '',
+            ...(cleanCandidates.length > 1 ? { candidateImages: cleanCandidates } : {}),
             prompt,
+            ...(generationPrompt && generationPrompt !== prompt ? { generationPrompt } : {}),
             requirements,
+            ...(Array.isArray(history) && history.length ? { history: history.slice(-6) } : {}),
             targetScore,
             round,
             maxRounds,
@@ -361,29 +371,39 @@ export function createPromptAssistantMethods({
         const parsed = parseCritiqueResponse(normalized, { targetScore });
         return {
           ...parsed,
-          model: normalized?.model || parsed.model || model || ''
+          visionUsed: typeof result?.visionUsed === 'boolean'
+            ? result.visionUsed
+            : parsed.visionUsed,
+          model: normalized?.model || result?.model || parsed.model || model || ''
         };
       }
 
       const resolvedGatewayBaseUrl = normalizeGatewayBaseUrl(gatewayBaseUrl || this.gatewayBaseUrl);
       const critiqueModel = normalizeResponsesModel(model || envPromptOptimizerModel || this.providerSettings.responsesModel || envResponsesModel);
+      const hasMultiCandidates = cleanCandidates.length > 1;
       const systemPrompt = isEn
         ? [
-          'You are a strict AI image quality reviewer and prompt engineer.',
-          `Evaluate the generated image against the prompt and acceptance criteria (target score: ${targetScore}/100, round ${round}/${maxRounds}).`,
+          'You are a strict AI visual defect inspector and image-generation prompt engineer.',
+          `Evaluate the generated image(s) against the prompt and acceptance criteria (target score: ${targetScore}/100, round ${round}/${maxRounds}).`,
           'Return valid JSON ONLY without Markdown fences.',
-          'Required JSON keys: score (integer 0-100), passed (boolean, true when score >= targetScore and criteria met), summary (concise verdict), issues (array of short strings), suggestions (array of short strings), tunedPrompt (complete improved prompt ready for next generation), paramPatch (object with optional quality: "low" | "medium" | "high").'
+          'Required JSON keys: score (integer 0-100), passed (boolean, true ONLY when criticalDefects is empty AND score >= targetScore), criticalDefects (array of fatal visual errors such as garbled/misspelled text, deformed hands/extra limbs, broken anatomy, missing subject, unwanted watermarks; empty array [] if none), strategy ("image-edit" when overall composition/subject is strong and only local defects should be patched on the existing image, or "reroll" when full regeneration is better), editInstruction (concrete targeted edit prompt when strategy is "image-edit", else ""), summary (concise verdict), issues (array of short strings), suggestions (array of short strings), tunedPrompt (complete improved prompt ready for full regeneration), paramPatch (object with optional quality: "low" | "medium" | "high")' + (hasMultiCandidates ? ', bestCandidateIndex (0-based integer index of the strongest candidate image).' : '.')
         ].join(' ')
         : [
-          '你是严格的 AI 图像审片官与提示词调优工程师。',
-          `请对照原始提示词与验收要求评估当前生成图（达标分数 ${targetScore}/100，第 ${round}/${maxRounds} 轮）。`,
+          '你是严格的 AI 图像硬伤质检官与提示词调优工程师。',
+          `请对照原始提示词与验收要求严格审片（达标分数 ${targetScore}/100，第 ${round}/${maxRounds} 轮）。`,
           '只输出合法 JSON，不要输出 Markdown 代码块。',
-          'JSON 必须包含字段：score（0-100 整数）、passed（布尔值，达到要求且 >= targetScore 时为 true）、summary（简短总评）、issues（问题数组）、suggestions（改进建议数组）、tunedPrompt（可直接用于下一轮生图的完整优化提示词）、paramPatch（对象，仅可按需包含 quality: "low" | "medium" | "high"）。'
+          'JSON 必须包含字段：score（0-100 整数）、passed（布尔值，仅当 criticalDefects 为空且 score >= targetScore 时才可为 true）、criticalDefects（致命硬伤数组：错字乱码、多指畸手、肢体错位、缺失核心主体、意外水印边框等；无硬伤时传 []）、strategy（"image-edit" 表示构图主体良好只需基于原图做局部精修；"reroll" 表示需整图重绘）、editInstruction（strategy 为 "image-edit" 时给出精准的局部修图指令，否则传 ""）、summary（简短总评）、issues（次要问题数组）、suggestions（改进建议数组）、tunedPrompt（整图重绘时可直接使用的完整优化提示词）、paramPatch（对象，仅可按需包含 quality: "low" | "medium" | "high"）' + (hasMultiCandidates ? '、bestCandidateIndex（最佳候选图的 0 起始索引）。' : '。')
         ].join('');
+
+      const historySummary = Array.isArray(history) && history.length
+        ? history.slice(-6).map((item) => `R${item.round}: score=${item.score}, strategy=${item.strategy || 'reroll'}, defects=[${(item.criticalDefects || []).join('; ')}], issues=[${(item.issues || []).join('; ')}]`).join('\n')
+        : '';
 
       const infoLines = [
         `${isEn ? 'Original prompt' : '原始提示词'}:\n${String(prompt || '').trim()}`,
+        generationPrompt && generationPrompt !== prompt ? `${isEn ? 'Current generation prompt' : '当前生成提示词'}:\n${String(generationPrompt).trim()}` : '',
         requirements ? `${isEn ? 'Acceptance criteria' : '验收要求'}:\n${String(requirements).trim()}` : '',
+        historySummary ? `${isEn ? 'Prior rounds (avoid oscillating or repeating failed fixes)' : '历史轮次（避免来回震荡或重复无效修改）'}:\n${historySummary}` : '',
         aspectRatio || size || quality || resolutionTier
           ? `${isEn ? 'Parameters' : '当前参数'}: ${[aspectRatio, size, quality, resolutionTier].filter(Boolean).join(', ')}`
           : ''
@@ -402,18 +422,29 @@ export function createPromptAssistantMethods({
             { role: 'user', content: userContent }
           ],
           temperature: 0.3,
-          max_tokens: 900,
+          max_tokens: 1100,
           stream: false
         }),
         ...(signal ? { signal } : {})
       });
 
-      let response = await requestCritiqueCompletion([
-        { type: 'text', text: infoLines || (isEn ? 'Evaluate this generated image.' : '请评估这张生成图并给出优化提示词。') },
-        { type: 'image_url', image_url: { url: resolvedImage } }
-      ]);
+      const multimodalParts = [
+        { type: 'text', text: infoLines || (isEn ? 'Evaluate this generated image.' : '请评估这张生成图并给出优化提示词。') }
+      ];
+      if (hasMultiCandidates) {
+        cleanCandidates.forEach((imgUrl, idx) => {
+          multimodalParts.push({ type: 'text', text: `Candidate #${idx + 1} (index=${idx}):` });
+          multimodalParts.push({ type: 'image_url', image_url: { url: imgUrl } });
+        });
+      } else {
+        multimodalParts.push({ type: 'image_url', image_url: { url: resolvedImage } });
+      }
+
+      let visionUsed = true;
+      let response = await requestCritiqueCompletion(multimodalParts);
 
       if (!response.ok && [400, 415, 422].includes(response.status)) {
+        visionUsed = false;
         const textOnlyFallback = [
           infoLines,
           isEn
@@ -428,6 +459,7 @@ export function createPromptAssistantMethods({
       const parsed = parseCritiqueResponse(text, { targetScore });
       return {
         ...parsed,
+        visionUsed,
         model: critiqueModel
       };
     }

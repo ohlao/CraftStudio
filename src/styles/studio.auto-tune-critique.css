@@ -1,8 +1,10 @@
 @layer components {
 .autoTuneCritiqueCard {
   display: grid;
-  gap: 10px;
-  padding: 12px 14px;
+  gap: 8px;
+  padding: 11px 13px;
+  max-height: 295px;
+  overflow-y: auto;
   border: 1px solid var(--studio-border);
   border-radius: 14px;
   background: var(--studio-surface-strong);
@@ -92,4 +94,15 @@
 .autoTuneActionBtn.isPrimary { border-color: var(--studio-primary); background: var(--studio-primary); color: var(--studio-on-primary, #ffffff); }
 .autoTuneDiffAdd { text-decoration: none; background: color-mix(in srgb, var(--studio-success, #16a34a) 16%, transparent); color: var(--studio-success, #15803d); border-radius: 3px; padding: 0 2px; }
 .autoTuneDiffDel { text-decoration: line-through; background: color-mix(in srgb, var(--studio-danger, #dc2626) 13%, transparent); color: var(--studio-danger, #b91c1c); opacity: 0.85; border-radius: 3px; padding: 0 2px; }
+.autoTuneHistoryPills { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.autoTuneHistoryPill { min-height: 22px; padding: 0 7px; display: inline-flex; align-items: center; gap: 3px; border: 1px solid var(--studio-border); border-radius: 999px; background: var(--studio-surface-soft); color: var(--studio-muted); font-size: 11px; font-weight: 560; cursor: pointer; }
+.autoTuneHistoryPill.isActive { border-color: var(--studio-primary); color: var(--studio-text-strong); background: color-mix(in srgb, var(--studio-primary) 11%, var(--studio-surface)); }
+.autoTuneHistoryPill.isBest { border-color: color-mix(in srgb, var(--studio-success) 52%, var(--studio-border)); color: var(--studio-success); }
+.autoTuneStrategyPill { padding: 2px 7px; border-radius: 6px; border: 1px solid var(--studio-border); background: var(--studio-surface-soft); color: var(--studio-text); font-size: 11px; font-weight: 580; }
+.autoTuneStrategyPill.isEdit { border-color: color-mix(in srgb, var(--studio-primary) 42%, var(--studio-border)); color: var(--studio-primary); }
+.autoTuneVisionBanner { display: flex; align-items: flex-start; gap: 7px; padding: 8px 10px; border: 1px solid color-mix(in srgb, var(--studio-warning) 44%, var(--studio-border)); border-radius: 9px; background: color-mix(in srgb, var(--studio-warning) 9%, var(--studio-surface-soft)); color: var(--studio-text-strong); font-size: 11.5px; line-height: 1.45; }
+.autoTuneDefectBlock { display: grid; gap: 5px; padding: 8px 10px; border: 1px solid color-mix(in srgb, var(--studio-danger) 42%, var(--studio-border)); border-radius: 10px; background: color-mix(in srgb, var(--studio-danger) 8%, var(--studio-surface-soft)); }
+.autoTuneDefectBlock strong { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 640; color: var(--studio-danger); }
+.autoTuneDefectBlock ul { margin: 0; padding-left: 16px; display: grid; gap: 2px; font-size: 12px; color: var(--studio-text-strong); }
+.autoTuneEditBox { margin: 0; padding: 7px 10px; border: 1px dashed color-mix(in srgb, var(--studio-primary) 40%, var(--studio-border)); border-radius: 9px; background: color-mix(in srgb, var(--studio-primary) 5%, var(--studio-surface-soft)); color: var(--studio-text-strong); font-size: 12px; line-height: 1.45; }
 }
