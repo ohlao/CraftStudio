@@ -1,5 +1,11 @@
 ﻿# Release Notes
 
+## 27.1.5
+
+### Highlights
+
+- **Subpath Asset URL Idempotency Fix**: Made `assetPath()` idempotent on subpath deployments (`/studio/`), eliminating duplicate `/studio/studio/...` image paths when loading offline demo nodes or transitioning results into Mask Inpaint / Infinite Canvas. Includes all Auto-Tune v2 self-healing loop, Go persistent background runner, offline demo project, and Single-Studio Mask Inpaint upgrades from `v27.1.4`.
+
 ## 27.1.4
 
 ### Highlights

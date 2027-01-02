@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [27.1.5] - 2027-01-02
+
+### Fixed
+- **Subpath Asset URL Idempotency (`/studio/`)**: Made `assetPath()` in `src/studio/util/assets.js` idempotent when `BASE_URL` is a non-root subpath (such as `/studio/`), preventing repeated `displayResultUrl()` / `assetPath()` calls from duplicating `/studio/studio/...` on Demo Project canvas nodes and Mask Inpaint transitions.
+
 ## [27.1.4] - 2027-01-02
 
 ### Added
@@ -475,7 +480,8 @@ Platform suppliers require administrator configuration and publication. This rel
 - Added the local development proxy `VITE_DEV_SUB2API_PROXY_TARGET` for real upstream testing.
 - Reworked image/video workspaces, template library, inspiration plaza, history records, deployment docs, acknowledgements, and asset-library protection notes.
 
-[Unreleased]: https://github.com/ohlao/CraftStudio/compare/v27.1.4...HEAD
+[Unreleased]: https://github.com/ohlao/CraftStudio/compare/v27.1.5...HEAD
+[27.1.5]: https://github.com/ohlao/CraftStudio/compare/v27.1.4...v27.1.5
 [27.1.4]: https://github.com/ohlao/CraftStudio/compare/v27.1.3...v27.1.4
 [27.1.3]: https://github.com/ohlao/CraftStudio/compare/v27.1.2...v27.1.3
 [27.1.2]: https://github.com/ohlao/CraftStudio/compare/v27.1.1...v27.1.2

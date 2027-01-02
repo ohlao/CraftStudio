@@ -3,11 +3,13 @@ const PROTECTED_IMAGE_CONCURRENCY = 6;
 const protectedImageQueue = [];
 let activeProtectedImageRequests = 0;
 
-export function assetPath(value) {
+export function assetPath(value, baseOverride) {
   if (!value) return '';
   if (/^(https?:|data:|blob:)/.test(value)) return value;
   if (value.startsWith('/studio-api/')) return value;
-  const base = BASE_PATH.endsWith('/') ? BASE_PATH : `${BASE_PATH}/`;
+  const rawBase = baseOverride || BASE_PATH;
+  const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+  if (base !== '/' && value.startsWith(base)) return value;
   return value.startsWith('/') ? `${base}${value.slice(1)}` : `${base}${value}`;
 }
 

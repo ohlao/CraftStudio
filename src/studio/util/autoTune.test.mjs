@@ -17,6 +17,7 @@ import {
   summarizeCritiqueHistory
 } from './autoTune.js';
 import { buildOfflineDemoProject } from './demoProject.js';
+import { assetPath } from './assets.js';
 
 test('normalizeAutoTuneConfig applies defaults and clamps bounds', () => {
   assert.deepEqual(normalizeAutoTuneConfig(), AUTO_TUNE_DEFAULT_CONFIG);
@@ -492,4 +493,14 @@ test('buildOfflineDemoProject builds cohesive 3-round Auto-Tune v2 & lineage dem
   assert.equal(demo.critiqueHistory[2].passed, true);
   assert.equal(demo.critiqueHistory[2].score, 93);
   assert.match(demo.prompt, /brutalist concrete gallery atrium/i);
+});
+
+test('assetPath is idempotent on subpath deployments (/studio/)', () => {
+  const once = assetPath('image-library/cases/case-8.webp', '/studio/');
+  assert.equal(once, '/studio/image-library/cases/case-8.webp');
+  const twice = assetPath(once, '/studio/');
+  assert.equal(twice, '/studio/image-library/cases/case-8.webp');
+  const thrice = assetPath(twice, '/studio/');
+  assert.equal(thrice, '/studio/image-library/cases/case-8.webp');
+  assert.equal(assetPath('/studio-api/history/r1/assets/0.png', '/studio/'), '/studio-api/history/r1/assets/0.png');
 });
